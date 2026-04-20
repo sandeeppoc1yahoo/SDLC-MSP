@@ -1,0 +1,48 @@
+{
+  "server_name": "performance-testing",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-web-scraping",
+  "description": "Performance and load testing",
+  "features": [
+    "Load testing simulation",
+    "Stress testing",
+    "Spike testing",
+    "Soak testing",
+    "Response time analysis",
+    "Throughput measurement",
+    "Error rate tracking",
+    "Resource utilization monitoring"
+  ],
+  "metrics_collected": [
+    "Response time (min, max, avg, percentiles)",
+    "Throughput (requests per second)",
+    "Error rate",
+    "Connection time",
+    "Latency",
+    "Bandwidth",
+    "CPU utilization",
+    "Memory usage"
+  ],
+  "test_types": [
+    "Load test (sustained load)",
+    "Stress test (increasing load)",
+    "Spike test (sudden load increase)",
+    "Soak test (long duration)"
+  ],
+  "example_usage": {
+    "load_test": {
+      "prompt": "Run load test with 1000 concurrent users",
+      "output": "Performance report with metrics"
+    },
+    "stress_test": {
+      "prompt": "Stress test with increasing users to breaking point",
+      "output": "Maximum load capacity identified"
+    },
+    "report": {
+      "prompt": "Generate performance report",
+      "output": "HTML/CSV report with graphs"
+    }
+  },
+  "environment_variables": {},
+  "no_authentication_required": true
+}

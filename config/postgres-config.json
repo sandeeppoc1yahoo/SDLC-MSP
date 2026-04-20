@@ -1,0 +1,77 @@
+{
+  "server_name": "observability-monitoring",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-postgres",
+  "description": "Observability, monitoring, metrics, and alerting",
+  "features": [
+    "Metrics collection and storage",
+    "Log aggregation",
+    "Alert configuration",
+    "Dashboard creation",
+    "SLA tracking",
+    "Error tracking",
+    "Performance monitoring",
+    "Custom queries"
+  ],
+  "metric_types": [
+    "Response time",
+    "Error rate",
+    "Throughput",
+    "Resource utilization (CPU, memory, disk)",
+    "Database performance",
+    "API performance",
+    "Business metrics"
+  ],
+  "database_schema": {
+    "metrics": {
+      "id": "serial primary key",
+      "timestamp": "timestamp",
+      "service_name": "varchar(100)",
+      "metric_name": "varchar(100)",
+      "value": "float",
+      "tags": "jsonb"
+    },
+    "logs": {
+      "id": "serial primary key",
+      "timestamp": "timestamp",
+      "service_name": "varchar(100)",
+      "level": "varchar(20)",
+      "message": "text",
+      "context": "jsonb"
+    },
+    "alerts": {
+      "id": "serial primary key",
+      "name": "varchar(100)",
+      "condition": "text",
+      "threshold": "float",
+      "status": "varchar(20)"
+    }
+  },
+  "example_usage": {
+    "store_metrics": {
+      "prompt": "Store API response time metrics",
+      "output": "Metrics stored in PostgreSQL with timestamps"
+    },
+    "query_logs": {
+      "prompt": "Query logs for errors in auth service",
+      "output": "Error logs with context and stack traces"
+    },
+    "create_dashboard": {
+      "prompt": "Create monitoring dashboard for APIs",
+      "output": "SQL queries for dashboard visualization"
+    },
+    "set_alerts": {
+      "prompt": "Alert when response time exceeds 1 second",
+      "output": "Alert rule configured and active"
+    }
+  },
+  "environment_variables": {
+    "PGHOST": "localhost",
+    "PGPORT": "5432",
+    "PGDATABASE": "monitoring",
+    "PGUSER": "postgres",
+    "PGPASSWORD": ""
+  },
+  "database_required": true,
+  "setup_instructions": "Install PostgreSQL and run schema migration scripts in /setup directory"
+}

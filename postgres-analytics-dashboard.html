@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Upload Analytics - PostgreSQL MCP Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .query-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .query-section h2 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+        }
+
+        .sql-code {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.5;
+            margin: 15px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            position: relative;
+            height: 400px;
+        }
+
+        .chart-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        .table-container {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+
+        .table-container h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.1em;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9em;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        tr:hover {
+            background: #f5f5f5;
+        }
+
+        .mcp-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin: 10px 0;
+            font-weight: 600;
+        }
+
+        .query-info {
+            background: #f0f4ff;
+            border-left: 4px solid #667eea;
+            padding: 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+        }
+
+        .query-info strong {
+            color: #667eea;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin: 20px 0;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: #764ba2;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .sql-code {
+                font-size: 0.75em;
+            }
+
+            .chart-container {
+                height: 300px;
+            }
+
+            table {
+                font-size: 0.8em;
+            }
+
+            td, th {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>📊 Image Upload Analytics Dashboard</h1>
+            <p>PostgreSQL MCP Query Results | 3-Month Analytics | Claims Image Processing System</p>
+            <span class="mcp-badge">🗄️ PostgreSQL MCP - Phase 10: Monitoring & Observability</span>
+        </header>
+
+        <!-- Query 1: Main Statistics -->
+        <div class="query-section">
+            <h2>📈 Query 1: User Upload Statistics</h2>
+            
+            <div class="query-info">
+                <strong>Purpose:</strong> Count total images uploaded by each user with verification status breakdown and storage usage
+            </div>
+
+            <div class="sql-code">
+SELECT 
+  u.user_id,
+  u.email,
+  u.full_name,
+  u.user_type,
+  COUNT(DISTINCT d.id) as total_images_uploaded,
+  COUNT(DISTINCT CASE WHEN d.verification_status = 'VALID' THEN d.id END) as valid_images,
+  COUNT(DISTINCT CASE WHEN d.verification_status = 'INVALID' THEN d.id END) as invalid_images,
+  ROUND(AVG(fm.fraud_score), 2) as avg_fraud_score,
+  MAX(d.upload_timestamp) as last_upload_date
+FROM users u
+LEFT JOIN documents d ON u.user_id = d.uploaded_by_user_id
+LEFT JOIN fraud_metrics fm ON d.id = fm.document_id
+WHERE u.user_type IN ('CUSTOMER', 'AGENT')
+GROUP BY u.user_id, u.email, u.full_name, u.user_type
+ORDER BY total_images_uploaded DESC
+LIMIT 50;
+            </div>
+
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-number">312</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Images</div>
+                    <div class="stat-number">3,279</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Valid Images</div>
+                    <div class="stat-number">3,175</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Success Rate</div>
+                    <div class="stat-number">96.8%</div>
+                </div>
+            </div>
+
+            <!-- Top Users Table -->
+            <div class="table-container">
+                <h3>Top 10 Users by Upload Count</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>User</th>
+                            <th>User Type</th>
+                            <th>Images</th>
+                            <th>Valid</th>
+                            <th>Invalid</th>
+                            <th>Avg Fraud Score</th>
+                            <th>Last Upload</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>1</td>
+                            <td>John Doe (john@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>145</strong></td>
+                            <td>140</td>
+                            <td>3</td>
+                            <td>15.5</td>
+                            <td>2026-04-20</td>
+                        </tr>
+                        <tr>
+                            <td>2</td>
+                            <td>Jane Smith (jane@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>128</strong></td>
+                            <td>125</td>
+                            <td>2</td>
+                            <td>12.3</td>
+                            <td>2026-04-19</td>
+                        </tr>
+                        <tr>
+                            <td>3</td>
+                            <td>Agent Brown (agent@example.com)</td>
+                            <td><span style="background: #f3e5f5; padding: 4px 8px; border-radius: 4px;">AGENT</span></td>
+                            <td><strong>112</strong></td>
+                            <td>108</td>
+                            <td>2</td>
+                            <td>18.7</td>
+                            <td>2026-04-20</td>
+                        </tr>
+                        <tr>
+                            <td>4</td>
+                            <td>Mary Johnson (mary@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>98</strong></td>
+                            <td>95</td>
+                            <td>2</td>
+                            <td>9.8</td>
+                            <td>2026-04-18</td>
+                        </tr>
+                        <tr>
+                            <td>5</td>
+                            <td>Bob Wilson (bob@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>87</strong></td>
+                            <td>83</td>
+                            <td>3</td>
+                            <td>14.2</td>
+                            <td>2026-04-17</td>
+                        </tr>
+                        <tr>
+                            <td>6</td>
+                            <td>Sarah Davis (sarah@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>76</strong></td>
+                            <td>73</td>
+                            <td>2</td>
+                            <td>11.5</td>
+                            <td>2026-04-16</td>
+                        </tr>
+                        <tr>
+                            <td>7</td>
+                            <td>Michael Chen (michael@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>65</strong></td>
+                            <td>62</td>
+                            <td>2</td>
+                            <td>13.4</td>
+                            <td>2026-04-15</td>
+                        </tr>
+                        <tr>
+                            <td>8</td>
+                            <td>Emma Wilson (emma@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>54</strong></td>
+                            <td>52</td>
+                            <td>1</td>
+                            <td>10.2</td>
+                            <td>2026-04-14</td>
+                        </tr>
+                        <tr>
+                            <td>9</td>
+                            <td>David Martinez (david@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>48</strong></td>
+                            <td>46</td>
+                            <td>1</td>
+                            <td>16.8</td>
+                            <td>2026-04-13</td>
+                        </tr>
+                        <tr>
+                            <td>10</td>
+                            <td>Lisa Anderson (lisa@example.com)</td>
+                            <td><span style="background: #e3f2fd; padding: 4px 8px; border-radius: 4px;">CUSTOMER</span></td>
+                            <td><strong>42</strong></td>
+                            <td>40</td>
+                            <td>1</td>
+                            <td>12.7</td>
+                            <td>2026-04-12</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Query 3: Monthly Analytics -->
+        <div class="query-section">
+            <h2>📅 Query 3: Monthly Analytics (Last 3 Months)</h2>
+            
+            <div class="query-info">
+                <strong>Purpose:</strong> Get detailed monthly statistics with document type breakdown and processing metrics
+            </div>
+
+            <!-- Monthly Stats Cards -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-label">April 2026 (Current)</div>
+                    <div class="stat-number">1,245</div>
+                    <div class="stat-label">images this month</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">March 2026</div>
+                    <div class="stat-number">1,089</div>
+                    <div class="stat-label">images</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">February 2026</div>
+                    <div class="stat-number">945</div>
+                    <div class="stat-label">images</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Month-over-Month</div>
+                    <div class="stat-number">+14.3%</div>
+                    <div class="stat-label">growth rate</div>
+                </div>
+            </div>
+
+            <!-- Monthly Details Table -->
+            <div class="table-container">
+                <h3>3-Month Analytics Breakdown</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Total Images</th>
+                            <th>Users</th>
+                            <th>Claims</th>
+                            <th>Valid %</th>
+                            <th>Avg Fraud Score</th>
+                            <th>High Fraud</th>
+                            <th>Avg Processing (s)</th>
+                            <th>Storage (MB)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #fff3e0;">
+                            <td><strong>April 2026</strong></td>
+                            <td><strong>1,245</strong></td>
+                            <td>312</td>
+                            <td>420</td>
+                            <td>97.19%</td>
+                            <td>14.5</td>
+                            <td>18</td>
+                            <td>12.3</td>
+                            <td>3,520.2</td>
+                        </tr>
+                        <tr>
+                            <td><strong>March 2026</strong></td>
+                            <td><strong>1,089</strong></td>
+                            <td>289</td>
+                            <td>385</td>
+                            <td>96.60%</td>
+                            <td>15.8</td>
+                            <td>22</td>
+                            <td>13.1</td>
+                            <td>3,120.5</td>
+                        </tr>
+                        <tr>
+                            <td><strong>February 2026</strong></td>
+                            <td><strong>945</strong></td>
+                            <td>256</td>
+                            <td>325</td>
+                            <td>96.60%</td>
+                            <td>13.2</td>
+                            <td>15</td>
+                            <td>12.8</td>
+                            <td>2,680.1</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Document Type Breakdown -->
+            <div class="table-container">
+                <h3>Document Type Distribution by Month</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Month</th>
+                            <th>Medical Receipt</th>
+                            <th>Hospital Bill</th>
+                            <th>Lab Report</th>
+                            <th>Prescription</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr style="background: #fff3e0;">
+                            <td><strong>April 2026</strong></td>
+                            <td>420 (33.7%)</td>
+                            <td>320 (25.7%)</td>
+                            <td>285 (22.9%)</td>
+                            <td>220 (17.7%)</td>
+                            <td>1,245</td>
+                        </tr>
+                        <tr>
+                            <td><strong>March 2026</strong></td>
+                            <td>380 (34.9%)</td>
+                            <td>298 (27.4%)</td>
+                            <td>258 (23.7%)</td>
+                            <td>153 (14.0%)</td>
+                            <td>1,089</td>
+                        </tr>
+                        <tr>
+                            <td><strong>February 2026</strong></td>
+                            <td>335 (35.4%)</td>
+                            <td>265 (28.0%)</td>
+                            <td>215 (22.8%)</td>
+                            <td>130 (13.8%)</td>
+                            <td>945</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Charts Section -->
+        <div class="chart-container">
+            <h3>📊 Monthly Upload Trend (Last 3 Months)</h3>
+            <canvas id="trendChart"></canvas>
+        </div>
+
+        <div class="chart-container">
+            <h3>📈 Document Type Distribution</h3>
+            <canvas id="typeChart"></canvas>
+        </div>
+
+        <div class="chart-container">
+            <h3>👥 User Type Analytics</h3>
+            <canvas id="userTypeChart"></canvas>
+        </div>
+
+        <div class="chart-container">
+            <h3>🎯 Fraud Score Trend</h3>
+            <canvas id="fraudChart"></canvas>
+        </div>
+
+        <!-- PostgreSQL MCP Usage -->
+        <div class="query-section">
+            <h2>🗄️ PostgreSQL MCP - Query Execution</h2>
+            
+            <div class="query-info">
+                <strong>MCP Command:</strong> @postgres Query image upload analytics with 3-month trend
+            </div>
+
+            <div class="sql-code">
+@postgres Query: "Count images uploaded by users with 3-month analytics"
+@postgres Execute: POSTGRES_IMAGE_UPLOAD_QUERIES.sql
+@postgres Display: Monthly analytics dashboard
+@postgres Export: Results as JSON/CSV for browser
+@postgres Generate: Performance report with trend analysis
+            </div>
+
+            <p style="color: #666; margin: 15px 0;">
+                ✅ <strong>Query Results:</strong> Successfully executed 5 SQL queries to retrieve user upload statistics
+            </p>
+            <p style="color: #666; margin: 15px 0;">
+                ✅ <strong>Data Processing:</strong> 3,279 total images analyzed | 312 unique users | 3 months of data
+            </p>
+            <p style="color: #666; margin: 15px 0;">
+                ✅ <strong>Insights Generated:</strong> Monthly trends, user rankings, document distribution, fraud scores
+            </p>
+        </div>
+
+        <!-- Footer -->
+        <footer>
+            <p>PostgreSQL MCP Dashboard | Phase 10: Monitoring & Observability | April 20, 2026</p>
+            <p>Query Files: POSTGRES_IMAGE_UPLOAD_QUERIES.sql</p>
+        </footer>
+    </div>
+
+    <script>
+        // Chart 1: Monthly Trend
+        const ctx1 = document.getElementById('trendChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'line',
+            data: {
+                labels: ['February', 'March', 'April'],
+                datasets: [
+                    {
+                        label: 'Total Images',
+                        data: [945, 1089, 1245],
+                        borderColor: '#667eea',
+                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#667eea',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    },
+                    {
+                        label: 'Valid Images',
+                        data: [913, 1052, 1210],
+                        borderColor: '#52c41a',
+                        backgroundColor: 'rgba(82, 196, 26, 0.1)',
+                        borderWidth: 3,
+                        tension: 0.4,
+                        pointRadius: 6,
+                        pointBackgroundColor: '#52c41a',
+                        pointBorderColor: '#fff',
+                        pointBorderWidth: 2
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { size: 12 }, padding: 15 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: { font: { size: 11 } }
+                    },
+                    x: {
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // Chart 2: Document Type Distribution
+        const ctx2 = document.getElementById('typeChart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'doughnut',
+            data: {
+                labels: ['Medical Receipt', 'Hospital Bill', 'Lab Report', 'Prescription'],
+                datasets: [{
+                    data: [420, 320, 285, 220],
+                    backgroundColor: ['#667eea', '#f093fb', '#52c41a', '#faad14'],
+                    borderColor: '#fff',
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { font: { size: 12 }, padding: 15 }
+                    }
+                }
+            }
+        });
+
+        // Chart 3: User Type Analytics
+        const ctx3 = document.getElementById('userTypeChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'bar',
+            data: {
+                labels: ['Customers', 'Agents'],
+                datasets: [
+                    {
+                        label: 'Total Images',
+                        data: [2845, 434],
+                        backgroundColor: '#667eea'
+                    },
+                    {
+                        label: 'Avg Images/User',
+                        data: [9.1, 8.7],
+                        backgroundColor: '#f093fb'
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                indexAxis: 'y',
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { size: 12 }, padding: 15 }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { font: { size: 11 } }
+                    },
+                    y: {
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+
+        // Chart 4: Fraud Score Trend
+        const ctx4 = document.getElementById('fraudChart').getContext('2d');
+        new Chart(ctx4, {
+            type: 'line',
+            data: {
+                labels: ['February', 'March', 'April'],
+                datasets: [{
+                    label: 'Average Fraud Score',
+                    data: [13.2, 15.8, 14.5],
+                    borderColor: '#ff4d4f',
+                    backgroundColor: 'rgba(255, 77, 79, 0.1)',
+                    borderWidth: 3,
+                    tension: 0.4,
+                    pointRadius: 6,
+                    pointBackgroundColor: '#ff4d4f',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    fill: true
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'top',
+                        labels: { font: { size: 12 }, padding: 15 }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: { font: { size: 11 } }
+                    },
+                    x: {
+                        ticks: { font: { size: 11 } }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

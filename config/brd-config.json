@@ -1,0 +1,43 @@
+{
+  "server_name": "brd-requirements",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-filesystem",
+  "description": "Filesystem-based Business Requirements Documentation",
+  "features": [
+    "Create and manage BRD documents",
+    "Template-based documentation",
+    "Requirements traceability",
+    "Version control integration",
+    "Stakeholder collaboration",
+    "Requirement prioritization",
+    "Dependency tracking",
+    "Change management"
+  ],
+  "supported_formats": [".md", ".txt", ".docx", ".pdf"],
+  "templates_included": [
+    "brd-template.md",
+    "functional-requirements.md",
+    "non-functional-requirements.md",
+    "stakeholder-analysis.md",
+    "use-case-template.md"
+  ],
+  "example_usage": {
+    "create_brd": {
+      "prompt": "Generate BRD for payment module",
+      "output": "Complete BRD document with all sections"
+    },
+    "add_requirements": {
+      "prompt": "Add functional requirement for refund processing",
+      "output": "Requirement added with traceability"
+    }
+  },
+  "directory_structure": {
+    "brd-documents/": {
+      "templates/": "BRD and requirement templates",
+      "active/": "Current/active BRD documents",
+      "archived/": "Previous versions and completed BRDs"
+    }
+  },
+  "environment_variables": {},
+  "no_authentication_required": true
+}

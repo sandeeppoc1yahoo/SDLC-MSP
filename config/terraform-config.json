@@ -1,0 +1,56 @@
+{
+  "server_name": "iac-terraform",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-terraform",
+  "description": "Infrastructure as Code provisioning with Terraform",
+  "features": [
+    "Terraform configuration generation",
+    "Multi-cloud support (AWS, Azure, GCP)",
+    "Infrastructure planning and review",
+    "State management",
+    "Module composition",
+    "Variable and output management",
+    "Cost estimation",
+    "Drift detection"
+  ],
+  "supported_providers": [
+    "AWS",
+    "Azure",
+    "Google Cloud Platform",
+    "Kubernetes",
+    "Docker",
+    "GitHub",
+    "GitLab",
+    "Datadog",
+    "PagerDuty"
+  ],
+  "example_usage": {
+    "generate_aws": {
+      "prompt": "Create Terraform for AWS VPC, RDS, and EC2",
+      "output": "Complete Terraform files ready to deploy"
+    },
+    "plan": {
+      "prompt": "Show terraform plan for staging",
+      "output": "Detailed plan of infrastructure changes"
+    },
+    "estimate_cost": {
+      "prompt": "Estimate AWS costs for this infrastructure",
+      "output": "Cost breakdown by service"
+    }
+  },
+  "terraform_commands": [
+    "init",
+    "plan",
+    "apply",
+    "destroy",
+    "import",
+    "state"
+  ],
+  "environment_variables": {
+    "AWS_ACCESS_KEY_ID": "",
+    "AWS_SECRET_ACCESS_KEY": "",
+    "AWS_REGION": "us-east-1",
+    "TF_VERSION": "1.5+"
+  },
+  "optional_authentication": true
+}

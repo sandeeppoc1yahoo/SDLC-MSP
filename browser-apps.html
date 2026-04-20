@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Claims Image Processing - Browser Applications</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 40px;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            font-size: 1.1em;
+            opacity: 0.95;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.95em;
+        }
+
+        .applications-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .app-card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .app-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .app-header {
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .app-header.app2 {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+        }
+
+        .app-header.app3 {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .app-icon {
+            font-size: 2.5em;
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: rgba(255,255,255,0.2);
+            border-radius: 10px;
+        }
+
+        .app-title {
+            flex: 1;
+        }
+
+        .app-title h2 {
+            font-size: 1.5em;
+            margin-bottom: 5px;
+        }
+
+        .app-title p {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .app-content {
+            padding: 25px;
+        }
+
+        .section-title {
+            font-size: 1em;
+            font-weight: 600;
+            color: #333;
+            margin: 15px 0 10px 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 8px;
+        }
+
+        .feature-list {
+            list-style: none;
+            margin: 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            display: flex;
+            align-items: center;
+            font-size: 0.95em;
+            color: #555;
+        }
+
+        .feature-list li:before {
+            content: "✓";
+            color: #667eea;
+            font-weight: bold;
+            margin-right: 10px;
+            font-size: 1.1em;
+        }
+
+        .tech-stack {
+            background: #f5f5f5;
+            border-left: 4px solid #667eea;
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 4px;
+            font-size: 0.9em;
+            color: #333;
+            font-family: 'Courier New', monospace;
+            line-height: 1.6;
+        }
+
+        .users-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 6px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            margin-top: 10px;
+        }
+
+        .data-flow {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .data-flow h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .flow-diagram {
+            display: flex;
+            align-items: center;
+            justify-content: space-around;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .flow-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 600;
+            min-width: 130px;
+            font-size: 0.9em;
+        }
+
+        .flow-arrow {
+            font-size: 1.5em;
+            color: #667eea;
+            opacity: 0.5;
+        }
+
+        .api-section {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .api-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .api-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+
+        .api-table th {
+            background: #667eea;
+            color: white;
+            padding: 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .api-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            font-size: 0.9em;
+        }
+
+        .api-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .browser-apis {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-top: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+        }
+
+        .browser-apis h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+        }
+
+        .api-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .api-item {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: 500;
+            font-size: 0.9em;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .shared-features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .feature-box {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            border-left: 4px solid #667eea;
+        }
+
+        .feature-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 1em;
+        }
+
+        .feature-box p {
+            color: #666;
+            font-size: 0.9em;
+            line-height: 1.4;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 50px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+            font-size: 0.9em;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            .applications-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .flow-diagram {
+                flex-direction: column;
+            }
+
+            .api-table {
+                font-size: 0.8em;
+            }
+
+            .api-table td {
+                padding: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏥 Claims Image Processing System</h1>
+            <p>Browser-Side Applications & Real-Time Interfaces</p>
+        </header>
+
+        <!-- Statistics -->
+        <div class="stats-row">
+            <div class="stat-card">
+                <div class="stat-label">Applications</div>
+                <div class="stat-number">3</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Browser APIs</div>
+                <div class="stat-number">10+</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">User Types</div>
+                <div class="stat-number">3</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Real-Time Updates</div>
+                <div class="stat-number">WebSocket</div>
+            </div>
+        </div>
+
+        <!-- Applications Grid -->
+        <div class="applications-grid">
+            <!-- App 1: Customer Portal -->
+            <div class="app-card">
+                <div class="app-header">
+                    <div class="app-icon">📱</div>
+                    <div class="app-title">
+                        <h2>Customer Portal</h2>
+                        <p>Upload & Tracking</p>
+                    </div>
+                </div>
+                <div class="app-content">
+                    <div class="section-title">Purpose</div>
+                    <p style="color: #666; margin-bottom: 15px; font-size: 0.95em;">
+                        Customers upload, track, and download claim documents
+                    </p>
+
+                    <div class="section-title">Key Features</div>
+                    <ul class="feature-list">
+                        <li>Drag-and-drop upload</li>
+                        <li>Real-time progress</li>
+                        <li>Results viewing</li>
+                        <li>Mobile responsive</li>
+                        <li>Offline support</li>
+                        <li>WebSocket updates</li>
+                    </ul>
+
+                    <div class="section-title">Stack</div>
+                    <div class="tech-stack">React 18+ / Vue.js 3<br>TypeScript<br>React Query<br>Material-UI</div>
+
+                    <div class="users-badge">👥 Users: Customers</div>
+                </div>
+            </div>
+
+            <!-- App 2: Agent Dashboard -->
+            <div class="app-card">
+                <div class="app-header app2">
+                    <div class="app-icon">👨‍💼</div>
+                    <div class="app-title">
+                        <h2>Agent Dashboard</h2>
+                        <p>Claims Management</p>
+                    </div>
+                </div>
+                <div class="app-content">
+                    <div class="section-title">Purpose</div>
+                    <p style="color: #666; margin-bottom: 15px; font-size: 0.95em;">
+                        Insurance agents review, analyze, and approve claims
+                    </p>
+
+                    <div class="section-title">Key Features</div>
+                    <ul class="feature-list">
+                        <li>Claim management</li>
+                        <li>Document viewer</li>
+                        <li>OCR results</li>
+                        <li>Fraud analysis</li>
+                        <li>Approval workflow</li>
+                        <li>Real-time notifications</li>
+                    </ul>
+
+                    <div class="section-title">Stack</div>
+                    <div class="tech-stack">React 18+ / Angular 14+<br>Material-UI / PrimeNG<br>Chart.js<br>Socket.io</div>
+
+                    <div class="users-badge">👥 Users: Insurance Agents</div>
+                </div>
+            </div>
+
+            <!-- App 3: Admin Console -->
+            <div class="app-card">
+                <div class="app-header app3">
+                    <div class="app-icon">⚙️</div>
+                    <div class="app-title">
+                        <h2>Admin Console</h2>
+                        <p>System Monitoring</p>
+                    </div>
+                </div>
+                <div class="app-content">
+                    <div class="section-title">Purpose</div>
+                    <p style="color: #666; margin-bottom: 15px; font-size: 0.95em;">
+                        Administrators monitor system health and manage operations
+                    </p>
+
+                    <div class="section-title">Key Features</div>
+                    <ul class="feature-list">
+                        <li>Health metrics</li>
+                        <li>Alert management</li>
+                        <li>Queue monitoring</li>
+                        <li>User management</li>
+                        <li>Audit logs</li>
+                        <li>Report generation</li>
+                    </ul>
+
+                    <div class="section-title">Stack</div>
+                    <div class="tech-stack">React + TypeScript<br>AdminJS / React-Admin<br>Chart.js / Plotly.js<br>Datadog</div>
+
+                    <div class="users-badge">👥 Users: System Admins</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Flow Section -->
+        <div class="data-flow">
+            <h2>📊 User Journey & Data Flow</h2>
+            <div class="flow-diagram">
+                <div class="flow-box">👤 Customer</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">📱 Portal App</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">📤 Upload API</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">☁️ S3 Storage</div>
+            </div>
+            <div class="flow-diagram">
+                <div class="flow-box">📋 Agent</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">👨‍💼 Dashboard</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">🔍 Review API</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">✅ Approve/Reject</div>
+            </div>
+            <div class="flow-diagram">
+                <div class="flow-box">⚙️ Admin</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">📊 Console</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">📈 Metrics API</div>
+                <div class="flow-arrow">→</div>
+                <div class="flow-box">🗄️ Database</div>
+            </div>
+        </div>
+
+        <!-- API Endpoints Section -->
+        <div class="api-section">
+            <h2>🔗 Shared API Endpoints</h2>
+            <table class="api-table">
+                <thead>
+                    <tr>
+                        <th>Method</th>
+                        <th>Endpoint</th>
+                        <th>Purpose</th>
+                        <th>Used By</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>POST</td>
+                        <td>/api/images/upload</td>
+                        <td>Upload image</td>
+                        <td>Portal</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/api/images/status/{uploadId}</td>
+                        <td>Get status</td>
+                        <td>Portal, Dashboard, Console</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/api/images/results/{uploadId}</td>
+                        <td>Get OCR results</td>
+                        <td>Portal, Dashboard</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/api/claims/{claimId}</td>
+                        <td>Claim details</td>
+                        <td>Dashboard, Console</td>
+                    </tr>
+                    <tr>
+                        <td>GET</td>
+                        <td>/api/admin/metrics</td>
+                        <td>System metrics</td>
+                        <td>Admin Console</td>
+                    </tr>
+                    <tr>
+                        <td>WebSocket</td>
+                        <td>wss://api/progress/{uploadId}</td>
+                        <td>Real-time progress</td>
+                        <td>All Apps</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Browser APIs Section -->
+        <div class="browser-apis">
+            <h2>🌐 Browser APIs Used</h2>
+            <div class="api-grid">
+                <div class="api-item">📁 File API</div>
+                <div class="api-item">🔌 WebSocket</div>
+                <div class="api-item">💾 Local Storage</div>
+                <div class="api-item">📊 IndexedDB</div>
+                <div class="api-item">🎨 Canvas API</div>
+                <div class="api-item">⚙️ Service Worker</div>
+                <div class="api-item">🌐 Fetch API</div>
+                <div class="api-item">📢 Server-Sent Events</div>
+                <div class="api-item">🔔 Notification API</div>
+                <div class="api-item">💬 DOM API</div>
+            </div>
+        </div>
+
+        <!-- Shared Components -->
+        <div class="data-flow">
+            <h2>🚀 Shared Browser Components</h2>
+            <div class="shared-features">
+                <div class="feature-box">
+                    <h3>📤 Image Upload Widget</h3>
+                    <p>Drag-drop interface with file validation and client-side compression</p>
+                </div>
+                <div class="feature-box">
+                    <h3>⏱️ Progress Bar</h3>
+                    <p>Real-time processing stage tracking with WebSocket updates</p>
+                </div>
+                <div class="feature-box">
+                    <h3>🖼️ Image Viewer</h3>
+                    <p>Canvas-based image rendering with OCR overlay capability</p>
+                </div>
+                <div class="feature-box">
+                    <h3>📊 Results Display</h3>
+                    <p>OCR results, fraud scores, and validation status presentation</p>
+                </div>
+                <div class="feature-box">
+                    <h3>⚠️ Fraud Alerts</h3>
+                    <p>Visual fraud indicator display with risk scoring</p>
+                </div>
+                <div class="feature-box">
+                    <h3>🔄 Real-Time Updates</h3>
+                    <p>WebSocket-based live status and event notifications</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Key Capabilities -->
+        <div class="data-flow">
+            <h2>💡 Key Capabilities</h2>
+            <div class="shared-features">
+                <div class="feature-box">
+                    <h3>🌐 Real-Time Communication</h3>
+                    <p>✓ WebSocket bidirectional<br>✓ SSE fallback<br>✓ Auto-reconnection<br>✓ Message queuing</p>
+                </div>
+                <div class="feature-box">
+                    <h3>💾 Offline Support</h3>
+                    <p>✓ Service Workers<br>✓ Local Storage<br>✓ IndexedDB<br>✓ Background sync</p>
+                </div>
+                <div class="feature-box">
+                    <h3>🔐 Security</h3>
+                    <p>✓ JWT tokens<br>✓ HTTPS/TLS<br>✓ CSP headers<br>✓ httpOnly cookies</p>
+                </div>
+                <div class="feature-box">
+                    <h3>⚡ Performance</h3>
+                    <p>✓ Code splitting<br>✓ Image compression<br>✓ Lazy loading<br>✓ Caching strategies</p>
+                </div>
+                <div class="feature-box">
+                    <h3>📱 Responsive</h3>
+                    <p>✓ Mobile-first<br>✓ Tablet optimized<br>✓ Desktop UX<br>✓ Touch gestures</p>
+                </div>
+                <div class="feature-box">
+                    <h3>♿ Accessibility</h3>
+                    <p>✓ WCAG compliant<br>✓ Keyboard nav<br>✓ Screen readers<br>✓ Semantic HTML</p>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>Claims Image Processing System | Browser-Side Applications | April 20, 2026</p>
+            <p>Built with 🚀 MCP-Driven SDLC Framework</p>
+        </footer>
+    </div>
+</body>
+</html>

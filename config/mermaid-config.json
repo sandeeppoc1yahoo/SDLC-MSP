@@ -1,0 +1,48 @@
+{
+  "server_name": "architecture-diagram",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-mermaid",
+  "description": "Mermaid-based architecture and system diagrams",
+  "features": [
+    "System architecture diagrams (C4 model)",
+    "Data flow diagrams",
+    "Sequence diagrams",
+    "Component interaction diagrams",
+    "State diagrams",
+    "Entity relationship diagrams",
+    "Gantt charts",
+    "Class diagrams"
+  ],
+  "diagram_types": [
+    "graph (flowchart)",
+    "sequenceDiagram",
+    "classDiagram",
+    "stateDiagram",
+    "erDiagram",
+    "gantt",
+    "pie",
+    "gitGraph"
+  ],
+  "example_usage": {
+    "c4_architecture": {
+      "prompt": "Create C4 architecture for microservices system",
+      "output": "4 levels of C4 architecture diagrams"
+    },
+    "data_flow": {
+      "prompt": "Generate data flow for payment processing",
+      "output": "Data flow diagram showing all data movements"
+    },
+    "sequence_diagram": {
+      "prompt": "Create sequence diagram for user login",
+      "output": "Detailed sequence showing all interactions"
+    }
+  },
+  "export_formats": [".svg", ".png", ".pdf"],
+  "integration": {
+    "embedded_in_docs": true,
+    "git_friendly": true,
+    "version_controllable": true
+  },
+  "environment_variables": {},
+  "no_authentication_required": true
+}

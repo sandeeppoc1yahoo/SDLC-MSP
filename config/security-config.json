@@ -1,0 +1,60 @@
+{
+  "server_name": "security",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-security",
+  "description": "Security analysis, vulnerability scanning, and compliance",
+  "features": [
+    "Dependency vulnerability scanning",
+    "Static Application Security Testing (SAST)",
+    "Secrets detection",
+    "OWASP Top 10 validation",
+    "Security best practices checking",
+    "Compliance validation (SOC 2, PCI-DSS, HIPAA)",
+    "Supply chain security",
+    "License compliance"
+  ],
+  "vulnerability_databases": [
+    "NVD (National Vulnerability Database)",
+    "CVE (Common Vulnerabilities and Exposures)",
+    "OWASP",
+    "CWE (Common Weakness Enumeration)"
+  ],
+  "compliance_frameworks": [
+    "OWASP Top 10",
+    "SOC 2",
+    "PCI-DSS",
+    "HIPAA",
+    "GDPR",
+    "ISO 27001",
+    "CIS Benchmarks"
+  ],
+  "example_usage": {
+    "vulnerability_scan": {
+      "prompt": "Scan project for security vulnerabilities",
+      "output": "Detailed vulnerability report with severity levels"
+    },
+    "secrets_check": {
+      "prompt": "Check for exposed secrets in codebase",
+      "output": "List of detected secrets with locations"
+    },
+    "owasp_audit": {
+      "prompt": "Audit code against OWASP Top 10",
+      "output": "OWASP compliance report with recommendations"
+    },
+    "dependency_audit": {
+      "prompt": "Audit all dependencies for vulnerabilities",
+      "output": "Dependency vulnerability report with fix recommendations"
+    }
+  },
+  "languages_supported": [
+    "Python",
+    "JavaScript/TypeScript",
+    "Java",
+    "C#",
+    "Ruby",
+    "Go",
+    "Rust"
+  ],
+  "environment_variables": {},
+  "no_authentication_required": true
+}

@@ -1,0 +1,42 @@
+{
+  "server_name": "api-design",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-fetch",
+  "description": "API design, specification, and testing",
+  "features": [
+    "OpenAPI/Swagger specification generation",
+    "REST API design support",
+    "GraphQL schema generation",
+    "API endpoint testing",
+    "Request/response validation",
+    "Mock API server generation",
+    "API documentation generation",
+    "API versioning support"
+  ],
+  "supported_specs": [
+    "OpenAPI 3.0+",
+    "Swagger 2.0",
+    "GraphQL",
+    "AsyncAPI",
+    "Protocol Buffers"
+  ],
+  "example_usage": {
+    "design_api": {
+      "prompt": "Design REST API for user management",
+      "output": "OpenAPI specification with all endpoints"
+    },
+    "test_endpoint": {
+      "prompt": "Test POST /api/users with payload",
+      "output": "Test results with response and validation"
+    },
+    "generate_docs": {
+      "prompt": "Generate API documentation",
+      "output": "HTML/Markdown documentation from spec"
+    }
+  },
+  "http_methods_supported": [
+    "GET", "POST", "PUT", "PATCH", "DELETE", "HEAD", "OPTIONS"
+  ],
+  "environment_variables": {},
+  "no_authentication_required": true
+}

@@ -1,0 +1,88 @@
+{
+  "mcpServers": {
+    "story-creation": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-github"
+      ],
+      "env": {
+        "GITHUB_PERSONAL_ACCESS_TOKEN": ""
+      },
+      "description": "Story Creation - GitHub Issues for user story creation and management"
+    },
+    "brd-requirements": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-filesystem",
+        "."
+      ],
+      "description": "Business Requirements Documentation - File system access for BRD creation and management"
+    },
+    "architecture-diagram": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-mermaid"
+      ],
+      "description": "Architecture Diagram - Mermaid MCP for creating architecture and system diagrams"
+    },
+    "coding": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-codebase-context"
+      ],
+      "description": "Coding Support - Analyze and understand code structure"
+    },
+    "api-design": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-fetch"
+      ],
+      "description": "API Design and Development - Web API exploration and development support"
+    },
+    "functional-testing": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-puppeteer"
+      ],
+      "description": "Functional Testing - Browser automation with Puppeteer for functional testing"
+    },
+    "performance-testing": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-web-scraping"
+      ],
+      "description": "Performance Testing - Network analysis and performance monitoring"
+    },
+    "iac-terraform": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-terraform"
+      ],
+      "description": "Infrastructure as Code - Terraform provisioning and management"
+    },
+    "security": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-security"
+      ],
+      "description": "Security - Security analysis, vulnerability scanning, and best practices"
+    },
+    "observability-monitoring": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "@modelcontextprotocol/server-postgres"
+      ],
+      "description": "Observability & Monitoring - Database and monitoring metrics storage"
+    }
+  }
+}

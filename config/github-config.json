@@ -1,0 +1,47 @@
+{
+  "server_name": "story-creation",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-github",
+  "description": "GitHub-based user story and backlog management",
+  "authentication": {
+    "type": "GitHub Personal Access Token",
+    "scopes": ["repo", "project", "read:org"],
+    "optional": true,
+    "note": "Leave empty to use public repos only. Generate token at https://github.com/settings/tokens"
+  },
+  "features": [
+    "Create GitHub issues as user stories",
+    "Manage epics and sprints",
+    "Backlog organization",
+    "Story point estimation",
+    "Acceptance criteria management",
+    "Issue linking and relationships",
+    "Milestone tracking",
+    "Automated story validation"
+  ],
+  "example_usage": {
+    "create_story": {
+      "prompt": "Create a user story: As a user, I want to login with MFA",
+      "output": "GitHub Issue with story template, acceptance criteria"
+    },
+    "sprint_planning": {
+      "prompt": "List all open stories for sprint 23",
+      "output": "Filtered issues with story points and assignees"
+    },
+    "estimate": {
+      "prompt": "Estimate story points for issue #456",
+      "output": "Story point estimation using complexity analysis"
+    }
+  },
+  "environment_variables": {
+    "GITHUB_PERSONAL_ACCESS_TOKEN": {
+      "required": false,
+      "description": "GitHub Personal Access Token for authentication"
+    }
+  },
+  "configuration": {
+    "organization": "optional - specify GitHub org",
+    "repository": "optional - specify target repo",
+    "project": "optional - link to GitHub project"
+  }
+}

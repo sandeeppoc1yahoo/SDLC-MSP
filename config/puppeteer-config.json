@@ -1,0 +1,49 @@
+{
+  "server_name": "functional-testing",
+  "protocol": "MCP",
+  "base_command": "@modelcontextprotocol/server-puppeteer",
+  "description": "Browser automation for functional testing (Puppeteer-based)",
+  "features": [
+    "Headless browser automation",
+    "End-to-end test generation",
+    "Cross-browser testing",
+    "Form filling and submission",
+    "Screenshot capture",
+    "DOM inspection and validation",
+    "Performance metrics collection",
+    "Video recording"
+  ],
+  "browsers_supported": [
+    "Chromium",
+    "Firefox",
+    "WebKit"
+  ],
+  "test_capabilities": [
+    "Click and hover interactions",
+    "Form filling",
+    "Navigation and routing",
+    "JavaScript execution",
+    "Network interception",
+    "Accessibility testing",
+    "Visual regression testing"
+  ],
+  "example_usage": {
+    "create_test": {
+      "prompt": "Write tests for login form",
+      "output": "Puppeteer test script with all steps"
+    },
+    "record_interaction": {
+      "prompt": "Record checkout flow",
+      "output": "Recorded script with all user interactions"
+    },
+    "screenshot": {
+      "prompt": "Capture page screenshot after login",
+      "output": "PNG screenshot of page state"
+    }
+  },
+  "environment_variables": {
+    "HEADLESS": "true",
+    "SLOW_MO": "0"
+  },
+  "no_authentication_required": true
+}
