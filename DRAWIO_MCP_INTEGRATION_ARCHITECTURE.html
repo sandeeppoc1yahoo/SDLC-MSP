@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DrawIO MCP Integration Architecture - Complete Ecosystem</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 2200px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 20px;
+            padding: 45px;
+            margin-bottom: 35px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.35);
+        }
+
+        header h1 {
+            color: #1e3c72;
+            font-size: 3em;
+            margin-bottom: 15px;
+        }
+
+        header p {
+            color: #555;
+            font-size: 1.1em;
+            line-height: 1.7;
+        }
+
+        .badges {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 10px 22px;
+            border-radius: 25px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,0.1);
+            padding: 18px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            background: white;
+            color: #1e3c72;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 35px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #1e3c72;
+            margin-bottom: 20px;
+            font-size: 1.9em;
+            border-bottom: 3px solid #667eea;
+            padding-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #333;
+            margin: 25px 0 15px 0;
+            font-size: 1.25em;
+        }
+
+        .mcp-ecosystem {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .mcp-node {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .mcp-node::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.1);
+            transition: left 0.3s ease;
+        }
+
+        .mcp-node:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .mcp-node:hover::before {
+            left: 100%;
+        }
+
+        .mcp-number {
+            display: inline-block;
+            background: rgba(255,255,255,0.3);
+            padding: 8px 12px;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-bottom: 12px;
+        }
+
+        .mcp-name {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mcp-phase {
+            background: rgba(255,255,255,0.2);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            display: inline-block;
+            margin-bottom: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .mcp-description {
+            font-size: 0.9em;
+            line-height: 1.6;
+            opacity: 0.95;
+            position: relative;
+            z-index: 1;
+        }
+
+        .architecture-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .layer-block {
+            background: #f8f9fa;
+            border-left: 5px solid #667eea;
+            padding: 20px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .layer-block:hover {
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            transform: translateX(5px);
+        }
+
+        .layer-title {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 12px;
+            font-size: 1.1em;
+        }
+
+        .layer-content {
+            color: #555;
+            font-size: 0.9em;
+            line-height: 1.6;
+        }
+
+        .flow-diagram {
+            background: #f8f9fa;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+            position: relative;
+        }
+
+        .flow-step {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            padding: 15px 20px;
+            margin: 10px 0;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .flow-step::before {
+            content: '';
+            width: 35px;
+            height: 35px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: white;
+            font-weight: bold;
+        }
+
+        .flow-step:nth-child(1)::before { content: '①'; }
+        .flow-step:nth-child(2)::before { content: '②'; }
+        .flow-step:nth-child(3)::before { content: '③'; }
+        .flow-step:nth-child(4)::before { content: '④'; }
+        .flow-step:nth-child(5)::before { content: '⑤'; }
+        .flow-step:nth-child(6)::before { content: '⑥'; }
+        .flow-step:nth-child(7)::before { content: '⑦'; }
+        .flow-step:nth-child(8)::before { content: '⑧'; }
+        .flow-step:nth-child(9)::before { content: '⑨'; }
+        .flow-step:nth-child(10)::before { content: '⑩'; }
+
+        .flow-step-title {
+            font-weight: bold;
+            color: #1e3c72;
+        }
+
+        .flow-step-desc {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .integration-matrix {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .integration-matrix th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .integration-matrix td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .integration-matrix tr:hover {
+            background: #f8f9fa;
+        }
+
+        .integration-matrix tr:last-child td {
+            border-bottom: none;
+        }
+
+        .mcp-input {
+            background: #e8f4f8;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+
+        .mcp-output {
+            background: #f0e8f8;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: monospace;
+            font-size: 0.85em;
+        }
+
+        .drawio-command {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 20px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #667eea;
+        }
+
+        .highlight {
+            background: #fff3cd;
+            padding: 15px;
+            border-left: 4px solid #ffc107;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+
+        .success {
+            background: #d4edda;
+            padding: 15px;
+            border-left: 4px solid #28a745;
+            margin: 20px 0;
+            border-radius: 4px;
+            color: #155724;
+        }
+
+        .mcp-connection-visual {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .connection-item {
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .connection-from {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .connection-to {
+            color: #764ba2;
+            font-weight: bold;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .connection-arrow {
+            text-align: center;
+            color: #999;
+            margin: 8px 0;
+            font-size: 1.5em;
+        }
+
+        .phase-timeline {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .phase-box {
+            background: linear-gradient(135deg, #667eea15 0%, #764ba215 100%);
+            border-left: 4px solid #667eea;
+            padding: 18px;
+            border-radius: 8px;
+        }
+
+        .phase-number {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .phase-mcp {
+            color: #667eea;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .phase-task {
+            color: #555;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 { font-size: 2em; }
+            .architecture-grid { grid-template-columns: 1fr; }
+            .tabs { flex-direction: column; }
+            .tab-btn { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 DrawIO MCP Integration Architecture</h1>
+            <p>Complete Ecosystem: 10 MCPs + Azure Cloud + 10 SDLC Phases</p>
+            <p>Comprehensive visual architecture showing how all MCPs integrate with system layers and SDLC workflow</p>
+            <div class="badges">
+                <span class="badge">🎨 DrawIO Primary</span>
+                <span class="badge">🔌 10 MCPs Active</span>
+                <span class="badge">☸️ Azure Kubernetes</span>
+                <span class="badge">📊 Complete Ecosystem</span>
+                <span class="badge">⚙️ Full SDLC Integration</span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('ecosystem')">🌐 MCP Ecosystem</button>
+            <button class="tab-btn" onclick="switchTab('integration')">🔗 Integration Matrix</button>
+            <button class="tab-btn" onclick="switchTab('architecture')">🏗️ Architecture Layers</button>
+            <button class="tab-btn" onclick="switchTab('sdlc')">⚙️ SDLC Flow</button>
+            <button class="tab-btn" onclick="switchTab('dataflow')">📊 Data Flow</button>
+            <button class="tab-btn" onclick="switchTab('drawio')">📐 DrawIO Diagrams</button>
+        </div>
+
+        <!-- TAB 1: MCP Ecosystem -->
+        <div id="ecosystem" class="content-section active">
+            <div class="card">
+                <h2>🌐 Complete MCP Ecosystem (10 Servers)</h2>
+
+                <div class="success">
+                    <strong>Architecture Strategy:</strong> Each MCP specializes in one SDLC phase, with DrawIO MCP as the primary visual design tool (Phase 3). All MCPs work together to deliver complete end-to-end automation.
+                </div>
+
+                <h3>🔌 All 10 MCPs</h3>
+                <div class="mcp-ecosystem">
+                    <div class="mcp-node">
+                        <div class="mcp-number">1</div>
+                        <div class="mcp-name">GitHub MCP</div>
+                        <div class="mcp-phase">Phase 1: Planning</div>
+                        <div class="mcp-description">
+                            Version control, issue tracking, PR automation, CICD workflows, repository management
+                        </div>
+                    </div>
+
+                    <div class="mcp-node">
+                        <div class="mcp-number">2</div>
+                        <div class="mcp-name">Filesystem MCP</div>
+                        <div class="mcp-phase">Phase 2: Requirements</div>
+                        <div class="mcp-description">
+                            BRD creation, documentation management, content organization, file operations
+                        </div>
+                    </div>
+
+                    <div class="mcp-node" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); grid-column: 1;">
+                        <div class="mcp-number">3</div>
+                        <div class="mcp-name">⭐ DrawIO MCP</div>
+                        <div class="mcp-phase">Phase 3: DESIGN (PRIMARY)</div>
+                        <div class="mcp-description">
+                            Architecture design, C4 models, system diagrams, deployment topology, all visual representations
+                        </div>
+                    </div>
+
+                    <div class="mcp-node">
+                        <div class="mcp-number">4</div>
+                        <div class="mcp-name">Codebase MCP</div>
+                        <div class="mcp-phase">Phase 4: Development</div>
+                        <div class="mcp-description">
+                            Code analysis, refactoring, context understanding, architecture compliance validation
+                        </div>
+                    </div>
+
+                    <div class="mcp-node">
+                        <div class="mcp-number">5</div>
+                        <div class="mcp-name">Fetch MCP</div>
+                        <div class="mcp-phase">Phase 5: API Design</div>
+                        <div class="mcp-description">
+                            REST endpoint testing, API validation, request/response inspection, endpoint documentation
+                        </div>
+                    </div>
+
+                    <div class="mcp-node">
+                        <div class="mcp-number">6</div>
+                        <div class="mcp-name">Puppeteer MCP</div>
+                        <div class="mcp-phase">Phase 6: Testing</div>
+                        <div class="mcp-description">
+                            E2E automation, UI testing, screenshot capture, interaction testing, browser automation
+                        </div>
+                    </div>
+
+                    <div class="mcp-node">
+                        <div class="mcp-number">7</div>
+                        <div class="mcp-name">Web Scraper MCP</div>
+                        <div class="mcp-phase">Phase 7: Performance</div>
+                        <div class="mcp-description">
+                            Metrics collection, benchmarking, performance monitoring, data extraction
+                        </div>
+                    </div>
+
+                    <div class="mcp-node">
+                        <div class="mcp-number">8</div>
+                        <div class="mcp-name">Terraform MCP</div>
+                        <div class="mcp-phase">Phase 8: Infrastructure</div>
+                        <div class="mcp-description">
+                            Infrastructure as Code, Azure resource provisioning, network configuration, automation
+                        </div>
+                    </div>
+
+                    <div class="mcp-node">
+                        <div class="mcp-number">9</div>
+                        <div class="mcp-name">Security MCP</div>
+                        <div class="mcp-phase">Phase 9: Compliance</div>
+                        <div class="mcp-description">
+                            Code scanning, vulnerability detection, security policies, compliance checking
+                        </div>
+                    </div>
+
+                    <div class="mcp-node">
+                        <div class="mcp-number">10</div>
+                        <div class="mcp-name">PostgreSQL MCP</div>
+                        <div class="mcp-phase">Phase 10: Monitoring</div>
+                        <div class="mcp-description">
+                            Analytics queries, performance metrics, monitoring dashboards, data insights
+                        </div>
+                    </div>
+                </div>
+
+                <h3>📊 MCP Ecosystem Statistics</h3>
+                <table class="integration-matrix">
+                    <thead>
+                        <tr>
+                            <th>MCP</th>
+                            <th>Primary Phase</th>
+                            <th>Key Capability</th>
+                            <th>Interactions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>GitHub</strong></td>
+                            <td>Phase 1</td>
+                            <td>Version Control & CICD</td>
+                            <td>Triggers → Filesystem, DrawIO, Terraform, Security</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Filesystem</strong></td>
+                            <td>Phase 2</td>
+                            <td>Documentation Management</td>
+                            <td>Reads/Writes → GitHub, DrawIO inputs</td>
+                        </tr>
+                        <tr>
+                            <td><strong>⭐ DrawIO</strong></td>
+                            <td>Phase 3</td>
+                            <td>Architecture & Diagrams</td>
+                            <td>Consumes → Requirements | Feeds → Dev, Terraform, Docs</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Codebase</strong></td>
+                            <td>Phase 4</td>
+                            <td>Code Analysis</td>
+                            <td>References → DrawIO diagrams | Inputs → GitHub</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fetch</strong></td>
+                            <td>Phase 5</td>
+                            <td>API Testing</td>
+                            <td>Tests → Designed APIs | Reports → Codebase</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Puppeteer</strong></td>
+                            <td>Phase 6</td>
+                            <td>E2E Testing</td>
+                            <td>Tests → UI flows | Captures → Screenshots</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Web Scraper</strong></td>
+                            <td>Phase 7</td>
+                            <td>Performance Monitoring</td>
+                            <td>Collects → Metrics | Feeds → PostgreSQL</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Terraform</strong></td>
+                            <td>Phase 8</td>
+                            <td>Infrastructure Provisioning</td>
+                            <td>Driven by → DrawIO designs | Outputs → Infrastructure</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Security</strong></td>
+                            <td>Phase 9</td>
+                            <td>Compliance & Scanning</td>
+                            <td>Scans → Codebase | Reports → GitHub</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PostgreSQL</strong></td>
+                            <td>Phase 10</td>
+                            <td>Monitoring & Analytics</td>
+                            <td>Aggregates → Web Scraper, Puppeteer data | Produces → Reports</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: Integration Matrix -->
+        <div id="integration" class="content-section">
+            <div class="card">
+                <h2>🔗 MCP Integration Matrix</h2>
+
+                <h3>Input & Output Connections</h3>
+                <div class="highlight">
+                    <strong>Note:</strong> Each MCP receives outputs from previous phases and produces inputs for subsequent phases. DrawIO MCP is central, consuming requirements and producing architecture that drives all downstream phases.
+                </div>
+
+                <div class="mcp-connection-visual">
+                    <div class="connection-item">
+                        <div class="connection-from">📌 GitHub MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ Filesystem, DrawIO, Terraform</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">📄 Filesystem MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ DrawIO, GitHub</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">🎨 DrawIO MCP ⭐</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ Codebase, Fetch, Terraform, Puppeteer</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">💻 Codebase MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ Fetch, GitHub, Security</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">🌐 Fetch MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ Puppeteer, PostgreSQL</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">🤖 Puppeteer MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ Web Scraper, PostgreSQL</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">📊 Web Scraper MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ PostgreSQL</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">⚙️ Terraform MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ GitHub (IaC Commit)</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">🔒 Security MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ GitHub (Reports)</div>
+                    </div>
+
+                    <div class="connection-item">
+                        <div class="connection-from">📈 PostgreSQL MCP</div>
+                        <div class="connection-arrow">↓</div>
+                        <div class="connection-to">→ Monitoring Dashboard</div>
+                    </div>
+                </div>
+
+                <h3>Data Flow Between MCPs</h3>
+                <table class="integration-matrix">
+                    <thead>
+                        <tr>
+                            <th>From MCP</th>
+                            <th>To MCP</th>
+                            <th>Data Type</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>GitHub</strong></td>
+                            <td>Filesystem</td>
+                            <td>Issues, Commits, PRs</td>
+                            <td>Populate requirements documentation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Filesystem</strong></td>
+                            <td>DrawIO</td>
+                            <td>BRD, Requirements.md</td>
+                            <td>Input context for architecture design</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DrawIO</strong></td>
+                            <td>Codebase</td>
+                            <td>Architecture diagrams, XML</td>
+                            <td>Validate code structure matches design</td>
+                        </tr>
+                        <tr>
+                            <td><strong>DrawIO</strong></td>
+                            <td>Terraform</td>
+                            <td>Deployment diagram, topology</td>
+                            <td>Generate infrastructure configuration</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Codebase</strong></td>
+                            <td>Fetch</td>
+                            <td>API endpoints, signatures</td>
+                            <td>Test API implementations</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fetch</strong></td>
+                            <td>Puppeteer</td>
+                            <td>API response schema</td>
+                            <td>Design E2E test scenarios</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Puppeteer</strong></td>
+                            <td>Web Scraper</td>
+                            <td>Performance metrics, timings</td>
+                            <td>Extract metrics for analysis</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Web Scraper</strong></td>
+                            <td>PostgreSQL</td>
+                            <td>Metrics, logs, performance data</td>
+                            <td>Aggregate and analyze</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Security</strong></td>
+                            <td>GitHub</td>
+                            <td>Vulnerabilities, compliance reports</td>
+                            <td>Track security issues</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Terraform</strong></td>
+                            <td>GitHub</td>
+                            <td>IaC code, configuration</td>
+                            <td>Version control infrastructure</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 3: Architecture Layers -->
+        <div id="architecture" class="content-section">
+            <div class="card">
+                <h2>🏗️ MCP Integration with Architecture Layers</h2>
+
+                <h3>10-Layer Architecture with MCP Integration</h3>
+                <div class="architecture-grid">
+                    <div class="layer-block">
+                        <div class="layer-title">📱 Layer 1: Client Apps</div>
+                        <div class="layer-content">
+                            Portal, Dashboard, Admin Console<br/><br/>
+                            <strong>MCPs:</strong> Puppeteer (test), Web Scraper (monitor)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">🌍 Layer 2: Global Distribution</div>
+                        <div class="layer-content">
+                            DDoS Protection, CDN<br/><br/>
+                            <strong>MCPs:</strong> Terraform (deploy), Web Scraper (monitor)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">📋 Layer 3: API Management</div>
+                        <div class="layer-content">
+                            APIM Gateway, Policies<br/><br/>
+                            <strong>MCPs:</strong> Fetch (test), DrawIO (design)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">☸️ Layer 4: Container Orchestration</div>
+                        <div class="layer-content">
+                            AKS, Microservices, Service Mesh<br/><br/>
+                            <strong>MCPs:</strong> Terraform (IaC), Puppeteer (test), DrawIO (design)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">🗄️ Layer 5: Data Storage</div>
+                        <div class="layer-content">
+                            SQL, CosmosDB, Blob, PostgreSQL<br/><br/>
+                            <strong>MCPs:</strong> Terraform (setup), PostgreSQL (monitor)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">⚡ Layer 6: Cache & Queue</div>
+                        <div class="layer-content">
+                            Redis, Service Bus<br/><br/>
+                            <strong>MCPs:</strong> Terraform (setup), Web Scraper (monitor)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">📊 Layer 7: Data Pipeline</div>
+                        <div class="layer-content">
+                            Batch Jobs, Data Factory<br/><br/>
+                            <strong>MCPs:</strong> Terraform (IaC), PostgreSQL (monitor)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">🔒 Layer 8: Security</div>
+                        <div class="layer-content">
+                            Key Vault, Firewall, VNet<br/><br/>
+                            <strong>MCPs:</strong> Security (scan), Terraform (deploy)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">📈 Layer 9: Monitoring</div>
+                        <div class="layer-content">
+                            Monitor, App Insights, Logs<br/><br/>
+                            <strong>MCPs:</strong> Web Scraper, PostgreSQL (analytics)
+                        </div>
+                    </div>
+
+                    <div class="layer-block">
+                        <div class="layer-title">🔌 Layer 10: MCP Integration</div>
+                        <div class="layer-content">
+                            10 MCPs orchestrating all phases<br/><br/>
+                            <strong>MCPs:</strong> GitHub (orchestrate), DrawIO (design)
+                        </div>
+                    </div>
+                </div>
+
+                <h3>MCP Deployment Architecture</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div style="flex: 1;">
+                            <div class="flow-step-title">🎨 DrawIO MCP - Central Hub</div>
+                            <div class="flow-step-desc">Creates all architecture, deployment, and system diagrams. All phases reference DrawIO designs.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: SDLC Flow -->
+        <div id="sdlc" class="content-section">
+            <div class="card">
+                <h2>⚙️ SDLC Flow with MCP Integration</h2>
+
+                <h3>10-Phase SDLC with DrawIO MCP</h3>
+                <div class="phase-timeline">
+                    <div class="phase-box">
+                        <div class="phase-number">1</div>
+                        <div class="phase-mcp">📌 GitHub MCP</div>
+                        <div class="phase-task">Planning: Create issues, roadmap, sprints, CICD</div>
+                    </div>
+
+                    <div class="phase-box">
+                        <div class="phase-number">2</div>
+                        <div class="phase-mcp">📄 Filesystem MCP</div>
+                        <div class="phase-task">Requirements: Write BRD, specs, acceptance criteria</div>
+                    </div>
+
+                    <div class="phase-box" style="background: linear-gradient(135deg, #f093fb15 0%, #f5576c15 100%); border-left-color: #f5576c;">
+                        <div class="phase-number" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">3</div>
+                        <div class="phase-mcp" style="color: #f5576c;">🎨 DrawIO MCP ⭐ PRIMARY</div>
+                        <div class="phase-task">Design: Architecture, C4, deployment, all diagrams</div>
+                    </div>
+
+                    <div class="phase-box">
+                        <div class="phase-number">4</div>
+                        <div class="phase-mcp">💻 Codebase MCP</div>
+                        <div class="phase-task">Development: Code analysis, validate against design</div>
+                    </div>
+
+                    <div class="phase-box">
+                        <div class="phase-number">5</div>
+                        <div class="phase-mcp">🌐 Fetch MCP</div>
+                        <div class="phase-task">API Design: Test endpoints, validate contracts</div>
+                    </div>
+
+                    <div class="phase-box">
+                        <div class="phase-number">6</div>
+                        <div class="phase-mcp">🤖 Puppeteer MCP</div>
+                        <div class="phase-task">Testing: E2E automation, UI testing, coverage</div>
+                    </div>
+
+                    <div class="phase-box">
+                        <div class="phase-number">7</div>
+                        <div class="phase-mcp">📊 Web Scraper MCP</div>
+                        <div class="phase-task">Performance: Metrics, benchmarks, load testing</div>
+                    </div>
+
+                    <div class="phase-box">
+                        <div class="phase-number">8</div>
+                        <div class="phase-mcp">⚙️ Terraform MCP</div>
+                        <div class="phase-task">Infrastructure: Provision Azure, networking, policies</div>
+                    </div>
+
+                    <div class="phase-box">
+                        <div class="phase-number">9</div>
+                        <div class="phase-mcp">🔒 Security MCP</div>
+                        <div class="phase-task">Compliance: Scanning, vulnerability detection</div>
+                    </div>
+
+                    <div class="phase-box">
+                        <div class="phase-number">10</div>
+                        <div class="phase-mcp">📈 PostgreSQL MCP</div>
+                        <div class="phase-task">Monitoring: Analytics, dashboards, alerting</div>
+                    </div>
+                </div>
+
+                <h3>SDLC Workflow Execution</h3>
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">GitHub MCP - Create Planning Issues</div>
+                            <div class="flow-step-desc">Initialize project with sprints, milestones, team assignments</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">Filesystem MCP - Write Requirements</div>
+                            <div class="flow-step-desc">Document BRD, user stories, acceptance criteria</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">🎨 DrawIO MCP - Design Architecture</div>
+                            <div class="flow-step-desc">Create C4 Context → Container → Component, Deployment, Sequence diagrams</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">Codebase MCP - Analyze Structure</div>
+                            <div class="flow-step-desc">Verify code matches DrawIO architecture designs</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">Fetch MCP - Test APIs</div>
+                            <div class="flow-step-desc">Validate endpoints against API specification from design</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">Puppeteer MCP - Run E2E Tests</div>
+                            <div class="flow-step-desc">Automate UI flows from sequence diagrams</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">Web Scraper MCP - Collect Metrics</div>
+                            <div class="flow-step-desc">Monitor performance of components</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">Terraform MCP - Provision Infrastructure</div>
+                            <div class="flow-step-desc">Build Azure resources from DrawIO deployment diagram</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">Security MCP - Scan Codebase</div>
+                            <div class="flow-step-desc">Detect vulnerabilities, compliance issues</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">PostgreSQL MCP - Monitor Production</div>
+                            <div class="flow-step-desc">Query metrics, create dashboards, set alerts</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: Data Flow -->
+        <div id="dataflow" class="content-section">
+            <div class="card">
+                <h2>📊 Data Flow Between MCPs</h2>
+
+                <h3>Complete Data Flow Architecture</h3>
+
+                <div class="flow-diagram">
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">📌 GitHub MCP OUTPUT</div>
+                            <div class="flow-step-desc">Issues, PRs, commits, CICD logs → Filesystem, DrawIO, GitHub Pages</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">📄 Filesystem MCP OUTPUT</div>
+                            <div class="flow-step-desc">BRD.md, Architecture.md, Requirements.md → DrawIO inputs</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">🎨 DrawIO MCP OUTPUT (CENTRAL)</div>
+                            <div class="flow-step-desc">Diagrams (PNG, SVG, PDF, XML) → Codebase, Fetch, Terraform, Puppeteer validation</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">💻 Codebase MCP OUTPUT</div>
+                            <div class="flow-step-desc">Code metrics, structure analysis → GitHub issues, Fetch test specs</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">🌐 Fetch MCP OUTPUT</div>
+                            <div class="flow-step-desc">API test results, response schema → Puppeteer scenarios, PostgreSQL</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">🤖 Puppeteer MCP OUTPUT</div>
+                            <div class="flow-step-desc">Test results, screenshots, performance timings → Web Scraper, PostgreSQL</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">📊 Web Scraper MCP OUTPUT</div>
+                            <div class="flow-step-desc">Extracted metrics, performance data → PostgreSQL aggregation</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">⚙️ Terraform MCP OUTPUT</div>
+                            <div class="flow-step-desc">IaC code, configuration files → GitHub repository</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">🔒 Security MCP OUTPUT</div>
+                            <div class="flow-step-desc">Vulnerability reports, compliance checks → GitHub issues</div>
+                        </div>
+                    </div>
+                    <div class="flow-step">
+                        <div>
+                            <div class="flow-step-title">📈 PostgreSQL MCP OUTPUT</div>
+                            <div class="flow-step-desc">Dashboards, alerts, analytics reports → Monitoring, GitHub Pages</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>Data Flow Matrix</h3>
+                <table class="integration-matrix">
+                    <thead>
+                        <tr>
+                            <th>Source MCP</th>
+                            <th>Data Type</th>
+                            <th>Format</th>
+                            <th>Destination MCPs</th>
+                            <th>Purpose</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>GitHub</strong></td>
+                            <td>Issues, PRs, Commits</td>
+                            <td>JSON, Git log</td>
+                            <td>Filesystem, DrawIO, Terraform</td>
+                            <td>Feed planning data downstream</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Filesystem</strong></td>
+                            <td>BRD, Requirements</td>
+                            <td>Markdown files</td>
+                            <td>DrawIO</td>
+                            <td>Provide context for architecture</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🎨 DrawIO</strong></td>
+                            <td>Diagrams & Specifications</td>
+                            <td>PNG, SVG, PDF, XML</td>
+                            <td>Codebase, Fetch, Terraform, Puppeteer, PostgreSQL</td>
+                            <td>Central architecture reference</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Codebase</strong></td>
+                            <td>Structure, Dependencies</td>
+                            <td>JSON, AST</td>
+                            <td>Fetch, Security, GitHub</td>
+                            <td>Validate implementation</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fetch</strong></td>
+                            <td>API Schemas, Test Results</td>
+                            <td>JSON, OpenAPI</td>
+                            <td>Puppeteer, PostgreSQL</td>
+                            <td>Feed API specs to tests</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Puppeteer</strong></td>
+                            <td>Test Results, Timings</td>
+                            <td>JSON, Screenshots</td>
+                            <td>Web Scraper, PostgreSQL</td>
+                            <td>Performance data collection</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Web Scraper</strong></td>
+                            <td>Metrics, Performance Data</td>
+                            <td>CSV, JSON</td>
+                            <td>PostgreSQL</td>
+                            <td>Aggregate for analytics</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Terraform</strong></td>
+                            <td>IaC Code, Outputs</td>
+                            <td>HCL, JSON state</td>
+                            <td>GitHub</td>
+                            <td>Version control infrastructure</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Security</strong></td>
+                            <td>Vulnerabilities, Compliance</td>
+                            <td>JSON, SARIF</td>
+                            <td>GitHub, PostgreSQL</td>
+                            <td>Track security issues</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PostgreSQL</strong></td>
+                            <td>Metrics, Dashboards</td>
+                            <td>SQL queries, Charts</td>
+                            <td>GitHub Pages, GitHub</td>
+                            <td>Visibility & alerting</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 6: DrawIO Diagrams -->
+        <div id="drawio" class="content-section">
+            <div class="card">
+                <h2>📐 DrawIO MCP Diagram Specifications</h2>
+
+                <div class="success">
+                    <strong>DrawIO MCP as Central Design Tool:</strong> All architecture, deployment, sequence, and system diagrams are created with DrawIO MCP. These diagrams serve as the source of truth for all downstream phases.
+                </div>
+
+                <h3>1. System Architecture Diagram (10-Layer)</h3>
+                <div class="drawio-command">
+@drawio Create-Diagram \
+  --name="Insurance Claims Complete Architecture" \
+  --template="azure-cloud" \
+  --width="8000" \
+  --height="6000"
+
+@drawio Add-Layer --layer="Clients" --icon="web-apps"
+@drawio Add-Layer --layer="Distribution" --icon="cdn"
+@drawio Add-Layer --layer="API Gateway" --icon="apim"
+@drawio Add-Layer --layer="Kubernetes" --icon="aks"
+@drawio Add-Layer --layer="Databases" --icon="storage"
+@drawio Add-Layer --layer="Cache & Queue" --icon="redis"
+@drawio Add-Layer --layer="Pipeline" --icon="data-factory"
+@drawio Add-Layer --layer="Security" --icon="vault"
+@drawio Add-Layer --layer="Monitoring" --icon="monitor"
+@drawio Add-Layer --layer="MCPs" --icon="integration"
+
+@drawio Export --format="png" --dpi="300" --filename="architecture-hires"
+@drawio Export --format="svg" --filename="architecture-web"
+@drawio Export --format="xml" --filename="architecture-vcs"
+                </div>
+
+                <h3>2. C4 Model - Context Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-C4-Context \
+  --name="Insurance Claims System" \
+  --system="Health Claims Processing" \
+  --users="Customer,Agent,Admin" \
+  --external="Azure Cloud,Payment Gateway,Document Storage"
+
+@drawio Export --format="png" --dpi="300"
+                </div>
+
+                <h3>3. C4 Model - Container Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-C4-Container \
+  --name="Insurance Claims System" \
+  --containers="Portal App,Agent Dashboard,API Gateway,Auth Service,Image Processing,Fraud Detection" \
+  --databases="SQL Database,CosmosDB,PostgreSQL"
+
+@drawio Export --format="svg"
+                </div>
+
+                <h3>4. Deployment Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-Deployment \
+  --name="Production Deployment" \
+  --regions="East US,West US" \
+  --clusters="AKS Primary,AKS Secondary" \
+  --services="5 Microservices,24-34 Pods" \
+  --storage="Azure SQL,CosmosDB,Blob,Redis"
+
+@drawio Export --format="png" --dpi="300"
+                </div>
+
+                <h3>5. Sequence Diagram - Image Upload Flow</h3>
+                <div class="drawio-command">
+@drawio Create-Sequence \
+  --name="Image Upload Process" \
+  --actors="Customer,Portal,APIM,API Service,Storage" \
+  --flow="Upload Image → Validate → Process → Store → Return Status"
+
+@drawio Export --format="svg"
+                </div>
+
+                <h3>6. Data Flow Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-DataFlow \
+  --name="Claims Data Pipeline" \
+  --sources="Customer Portal,Document Upload,External API" \
+  --processes="Validation,Processing,Fraud Detection,Storage" \
+  --destinations="Database,Archive,Analytics,Reports"
+
+@drawio Export --format="png"
+                </div>
+
+                <h3>7. MCP Integration Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-Diagram \
+  --name="MCP Ecosystem Integration" \
+  --template="integration"
+
+@drawio Add-MCP-Nodes \
+  --mcps="GitHub,Filesystem,DrawIO,Codebase,Fetch,Puppeteer,Web Scraper,Terraform,Security,PostgreSQL"
+
+@drawio Add-Data-Flows \
+  --from="GitHub" --to="Filesystem,DrawIO,Terraform" \
+  --from="Filesystem" --to="DrawIO" \
+  --from="DrawIO" --to="Codebase,Fetch,Terraform,Puppeteer" \
+  --from="Codebase" --to="Fetch,Security,GitHub" \
+  --from="Fetch" --to="Puppeteer,PostgreSQL" \
+  --from="Puppeteer" --to="Web Scraper,PostgreSQL" \
+  --from="Web Scraper" --to="PostgreSQL" \
+  --from="Security" --to="GitHub" \
+  --from="Terraform" --to="GitHub"
+
+@drawio Export --format="svg" --filename="mcp-ecosystem"
+                </div>
+
+                <h3>8. State Machine - Claim Processing</h3>
+                <div class="drawio-command">
+@drawio Create-StateMachine \
+  --name="Claim Processing States" \
+  --states="Submitted,Validating,Processing,Fraud Check,Approved,Rejected,Paid" \
+  --transitions="Auto-flow based on business rules"
+
+@drawio Export --format="png"
+                </div>
+
+                <h3>Export Configuration</h3>
+                <table class="integration-matrix">
+                    <thead>
+                        <tr>
+                            <th>Diagram Type</th>
+                            <th>Primary Format</th>
+                            <th>Secondary Formats</th>
+                            <th>Use Case</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Architecture (10-Layer)</td>
+                            <td>PNG (300dpi)</td>
+                            <td>SVG, PDF, XML</td>
+                            <td>Documentation, presentations, version control</td>
+                        </tr>
+                        <tr>
+                            <td>C4 Context</td>
+                            <td>PNG</td>
+                            <td>SVG, PDF</td>
+                            <td>Stakeholder communication</td>
+                        </tr>
+                        <tr>
+                            <td>C4 Container</td>
+                            <td>SVG</td>
+                            <td>PNG, PDF, XML</td>
+                            <td>Developer reference, API docs</td>
+                        </tr>
+                        <tr>
+                            <td>Deployment</td>
+                            <td>PNG</td>
+                            <td>SVG, XML</td>
+                            <td>Infrastructure planning, Terraform generation</td>
+                        </tr>
+                        <tr>
+                            <td>Sequence</td>
+                            <td>SVG</td>
+                            <td>PNG, PDF</td>
+                            <td>API design, interaction documentation</td>
+                        </tr>
+                        <tr>
+                            <td>Data Flow</td>
+                            <td>PNG</td>
+                            <td>SVG, XML</td>
+                            <td>Data architecture, pipeline design</td>
+                        </tr>
+                        <tr>
+                            <td>MCP Integration</td>
+                            <td>SVG</td>
+                            <td>PNG, XML</td>
+                            <td>System overview, automation flow</td>
+                        </tr>
+                        <tr>
+                            <td>State Machine</td>
+                            <td>PNG</td>
+                            <td>SVG, PDF</td>
+                            <td>Business logic, workflow documentation</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>DrawIO MCP Styling & Branding</h3>
+                <div class="drawio-command">
+# Color Scheme
+@drawio Set-Theme \
+  --primary="#667eea" \
+  --secondary="#764ba2" \
+  --accent="#f5576c" \
+  --neutral="#2d2d2d"
+
+# Azure Icons & Shapes
+@drawio Enable-Azure-Icons
+@drawio Use-C4-Templates
+@drawio Use-Business-Process-Shapes
+
+# Export Settings
+@drawio Set-Export-Default \
+  --dpi="300" \
+  --quality="maximum" \
+  --transparent-bg="false"
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>🎨 DrawIO MCP Integration Architecture Dashboard</strong></p>
+            <p>10 MCPs + 10-Layer Architecture + 10-Phase SDLC = Complete Ecosystem</p>
+            <p>Health Insurance Claims Processing | Azure Cloud | Microservices</p>
+            <p>April 20, 2026 | Enterprise Edition v1.1.0</p>
+        </footer>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>

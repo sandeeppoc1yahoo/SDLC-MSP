@@ -1,0 +1,2002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DrawIO MCP - Azure Prod/DR Architecture with HA</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 2400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 20px;
+            padding: 50px;
+            margin-bottom: 35px;
+            box-shadow: 0 25px 70px rgba(0,0,0,0.3);
+        }
+
+        header h1 {
+            color: #0078d4;
+            font-size: 3.2em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header p {
+            color: #555;
+            font-size: 1.1em;
+            line-height: 1.7;
+            margin: 8px 0;
+        }
+
+        .badges {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            color: white;
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-size: 0.95em;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            background: rgba(255,255,255,0.1);
+            padding: 18px;
+            border-radius: 15px;
+            backdrop-filter: blur(10px);
+        }
+
+        .tab-btn {
+            background: white;
+            color: #0078d4;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+
+        .tab-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            color: white;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            margin-bottom: 25px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.2);
+        }
+
+        .card h2 {
+            color: #0078d4;
+            margin-bottom: 20px;
+            font-size: 2em;
+            border-bottom: 3px solid #0078d4;
+            padding-bottom: 15px;
+        }
+
+        .card h3 {
+            color: #333;
+            margin: 30px 0 15px 0;
+            font-size: 1.3em;
+        }
+
+        .architecture-container {
+            background: #f8f9fa;
+            border: 2px solid #0078d4;
+            border-radius: 15px;
+            padding: 40px;
+            margin: 25px 0;
+        }
+
+        .region-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin: 30px 0;
+        }
+
+        .region-box {
+            background: white;
+            border: 3px solid #0078d4;
+            border-radius: 12px;
+            padding: 30px;
+        }
+
+        .region-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: white;
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            padding: 15px;
+            margin: -30px -30px 20px -30px;
+            border-radius: 9px 9px 0 0;
+        }
+
+        .component-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 15px 0;
+        }
+
+        .component {
+            background: linear-gradient(135deg, #f3f3f3 0%, #e8e8e8 100%);
+            border-left: 5px solid #0078d4;
+            padding: 15px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .component:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .component-icon {
+            font-size: 2em;
+            min-width: 50px;
+            text-align: center;
+        }
+
+        .component-info {
+            flex: 1;
+        }
+
+        .component-name {
+            font-weight: bold;
+            color: #0078d4;
+            margin-bottom: 3px;
+        }
+
+        .component-desc {
+            font-size: 0.85em;
+            color: #666;
+        }
+
+        .connection-line {
+            text-align: center;
+            color: #0078d4;
+            font-size: 1.5em;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .ha-config {
+            background: #e8f4f8;
+            border-left: 4px solid #0078d4;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .ha-config h4 {
+            color: #0078d4;
+            margin-bottom: 10px;
+        }
+
+        .ha-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .ha-list li {
+            padding: 8px 0;
+            padding-left: 25px;
+            position: relative;
+            color: #333;
+        }
+
+        .ha-list li:before {
+            content: "✓";
+            color: #107c10;
+            font-weight: bold;
+            position: absolute;
+            left: 0;
+        }
+
+        .drawio-command {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 25px;
+            border-radius: 10px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.8em;
+            line-height: 1.6;
+            overflow-x: auto;
+            margin: 20px 0;
+            border-left: 4px solid #107c10;
+        }
+
+        .diagram-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 25px 0;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .diagram-table th {
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            color: white;
+            padding: 18px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .diagram-table td {
+            padding: 15px 18px;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .diagram-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .diagram-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .replication-flow {
+            background: white;
+            border: 2px solid #0078d4;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .flow-item {
+            display: flex;
+            align-items: center;
+            margin: 12px 0;
+            gap: 15px;
+        }
+
+        .flow-arrow {
+            color: #0078d4;
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .failover-config {
+            background: #ffe8e8;
+            border-left: 4px solid #d83b01;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .failover-config h4 {
+            color: #d83b01;
+            margin-bottom: 10px;
+        }
+
+        .highlight-box {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 4px solid #107c10;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            color: #155724;
+        }
+
+        .mcp-deployment {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .mcp-item {
+            background: linear-gradient(135deg, #0078d415 0%, #107c1015 100%);
+            border: 2px solid #0078d4;
+            border-radius: 10px;
+            padding: 18px;
+        }
+
+        .mcp-item-title {
+            font-weight: bold;
+            color: #0078d4;
+            margin-bottom: 8px;
+        }
+
+        .mcp-item-desc {
+            font-size: 0.9em;
+            color: #555;
+            line-height: 1.5;
+        }
+
+        .cost-box {
+            background: white;
+            border: 2px solid #0078d4;
+            border-radius: 10px;
+            padding: 25px;
+            margin: 20px 0;
+        }
+
+        .cost-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 12px 0;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .cost-row:last-child {
+            border-bottom: none;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #0078d4;
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 60px;
+            padding: 40px;
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+        }
+
+        @media (max-width: 1024px) {
+            .region-row {
+                grid-template-columns: 1fr;
+            }
+            header h1 { font-size: 2em; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 DrawIO MCP - Azure Prod/DR Architecture with HA</h1>
+            <p>Enterprise-Grade Health Insurance Claims System | Multi-Region Disaster Recovery</p>
+            <p>Production & DR with High Availability, Failover, and MCP Distribution</p>
+            <div class="badges">
+                <span class="badge">🌍 Multi-Region (Prod + DR)</span>
+                <span class="badge">⚡ 99.95% SLA</span>
+                <span class="badge">🔄 Active-Active Replication</span>
+                <span class="badge">🎨 DrawIO Architecture</span>
+                <span class="badge">🔌 10 MCPs HA</span>
+            </div>
+        </header>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('overview')">📊 Architecture Overview</button>
+            <button class="tab-btn" onclick="switchTab('prod')">🏭 Production Region</button>
+            <button class="tab-btn" onclick="switchTab('dr')">🆘 DR Region</button>
+            <button class="tab-btn" onclick="switchTab('replication')">🔄 Replication & Failover</button>
+            <button class="tab-btn" onclick="switchTab('mcpha')">🔌 MCP High Availability</button>
+            <button class="tab-btn" onclick="switchTab('drawio')">📐 DrawIO Commands</button>
+            <button class="tab-btn" onclick="switchTab('deployment')">⚙️ Deployment Guide</button>
+        </div>
+
+        <!-- TAB 1: Overview -->
+        <div id="overview" class="content-section active">
+            <div class="card">
+                <h2>📊 Multi-Region Architecture Overview</h2>
+
+                <div class="success-box">
+                    <strong>Strategy:</strong> Active-Active deployment with real-time data replication, automatic failover, and distributed MCPs across both regions for maximum availability and disaster recovery.
+                </div>
+
+                <h3>📍 Region Architecture</h3>
+                <div class="architecture-container">
+                    <div class="region-row">
+                        <div class="region-box">
+                            <div class="region-title">🏭 PRODUCTION REGION (East US)</div>
+                            <div class="component-stack">
+                                <div class="component">
+                                    <div class="component-icon">🌐</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Traffic Manager</div>
+                                        <div class="component-desc">Global load balancing (failover priority)</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">🛡️</div>
+                                    <div class="component-info">
+                                        <div class="component-name">DDoS Protection Standard</div>
+                                        <div class="component-desc">East US datacenter</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">🌍</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Azure CDN Premium</div>
+                                        <div class="component-desc">300+ edge locations</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">📋</div>
+                                    <div class="component-info">
+                                        <div class="component-name">APIM (Active)</div>
+                                        <div class="component-desc">API routing, rate limiting, policies</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">☸️</div>
+                                    <div class="component-info">
+                                        <div class="component-name">AKS Cluster (3 zones)</div>
+                                        <div class="component-desc">24-34 pods across zones</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">💾</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Azure SQL (Primary)</div>
+                                        <div class="component-desc">Business Critical, 8vCore, 500GB</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">🔵</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Azure SQL (Read Replica)</div>
+                                        <div class="component-desc">Same region, read scaling</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">📊</div>
+                                    <div class="component-info">
+                                        <div class="component-name">CosmosDB (Multi-write)</div>
+                                        <div class="component-desc">Multi-region enabled</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">📦</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Blob Storage (ZRS)</div>
+                                        <div class="component-desc">Zone redundant, auto-replication</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">⚡</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Redis Cache (Premium)</div>
+                                        <div class="component-desc">Zone redundant, persistence</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="region-box">
+                            <div class="region-title">🆘 DR REGION (West US 2)</div>
+                            <div class="component-stack">
+                                <div class="component">
+                                    <div class="component-icon">🌐</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Traffic Manager</div>
+                                        <div class="component-desc">Global failover target</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">🛡️</div>
+                                    <div class="component-info">
+                                        <div class="component-name">DDoS Protection Standard</div>
+                                        <div class="component-desc">West US 2 datacenter</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">🌍</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Azure CDN Premium</div>
+                                        <div class="component-desc">300+ edge locations</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">📋</div>
+                                    <div class="component-info">
+                                        <div class="component-name">APIM (Standby)</div>
+                                        <div class="component-desc">Ready for failover</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">☸️</div>
+                                    <div class="component-info">
+                                        <div class="component-name">AKS Cluster (3 zones)</div>
+                                        <div class="component-desc">Scaled from Prod, can scale up</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">💾</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Azure SQL (Secondary)</div>
+                                        <div class="component-desc">Geo-replica, RPO: 5 mins</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">🔵</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Azure SQL (Read Replica)</div>
+                                        <div class="component-desc">Same region read scale</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">📊</div>
+                                    <div class="component-info">
+                                        <div class="component-name">CosmosDB (Multi-region)</div>
+                                        <div class="component-desc">Active-active replication</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">📦</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Blob Storage (GRS)</div>
+                                        <div class="component-desc">Geo-redundant backup</div>
+                                    </div>
+                                </div>
+                                <div class="component">
+                                    <div class="component-icon">⚡</div>
+                                    <div class="component-info">
+                                        <div class="component-name">Redis Cache (Premium)</div>
+                                        <div class="component-desc">Zone redundant, linked</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>🔄 Cross-Region Connectivity</h3>
+                <div class="replication-flow">
+                    <div class="flow-item">
+                        <div style="flex: 1;">
+                            <strong>Azure Backbone Network:</strong> 1Gbps dedicated interconnect
+                        </div>
+                        <div class="flow-arrow">⟷</div>
+                        <div style="flex: 1;">
+                            <strong>Data Replication:</strong> Sub-5min RPO, 1min RTO
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div style="flex: 1;">
+                            <strong>Prod Region (Primary):</strong> Handles 100% traffic
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div style="flex: 1;">
+                            <strong>DR Region (Warm Standby):</strong> Replicates all data
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div style="flex: 1;">
+                            <strong>Failover Trigger:</strong> Manual or Health Probe
+                        </div>
+                        <div class="flow-arrow">→</div>
+                        <div style="flex: 1;">
+                            <strong>Auto-Promotion:</strong> DR becomes primary instantly
+                        </div>
+                    </div>
+                </div>
+
+                <h3>📊 HA Configuration Matrix</h3>
+                <table class="diagram-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Prod Region (East US)</th>
+                            <th>DR Region (West US 2)</th>
+                            <th>Replication</th>
+                            <th>SLA</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>AKS Cluster</strong></td>
+                            <td>Multi-AZ (3 zones)</td>
+                            <td>Multi-AZ (3 zones)</td>
+                            <td>Active-Active via CosmosDB</td>
+                            <td>99.95%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Azure SQL</strong></td>
+                            <td>Primary (Primary Replica)</td>
+                            <td>Secondary (Geo-replica)</td>
+                            <td>Async Geo-replication</td>
+                            <td>99.995%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CosmosDB</strong></td>
+                            <td>Multi-write enabled</td>
+                            <td>Multi-write enabled</td>
+                            <td>Active-Active 4 regions</td>
+                            <td>99.999%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Blob Storage</strong></td>
+                            <td>ZRS (Zone Redundant)</td>
+                            <td>GRS (Geo Redundant)</td>
+                            <td>Automatic replication</td>
+                            <td>99.99%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Redis Cache</strong></td>
+                            <td>Premium Zone Redundant</td>
+                            <td>Premium Zone Redundant</td>
+                            <td>Manual failover</td>
+                            <td>99.9%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>APIM</strong></td>
+                            <td>Active (Standard SKU)</td>
+                            <td>Active (Standard SKU)</td>
+                            <td>Traffic Manager routing</td>
+                            <td>99.95%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>App Insights</strong></td>
+                            <td>Continuous Monitoring</td>
+                            <td>Continuous Monitoring</td>
+                            <td>Real-time metrics</td>
+                            <td>99.9%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- TAB 2: Production Region -->
+        <div id="prod" class="content-section">
+            <div class="card">
+                <h2>🏭 Production Region (East US) - Primary</h2>
+
+                <div class="highlight-box">
+                    <strong>Role:</strong> Primary production environment handling 100% user traffic, data write operations, and business-critical workloads.
+                </div>
+
+                <h3>🏗️ Prod Architecture Stack</h3>
+
+                <h4>1. Entry Point & Distribution</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">🌐</div>
+                        <div class="component-info">
+                            <div class="component-name">Traffic Manager</div>
+                            <div class="component-desc">Endpoint: claims-prod.trafficmanager.net | Health Probe: /health every 10s</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🛡️</div>
+                        <div class="component-info">
+                            <div class="component-name">DDoS Protection Standard</div>
+                            <div class="component-desc">Layer 3-4 protection, 100Gbps capacity</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🌍</div>
+                        <div class="component-info">
+                            <div class="component-name">Azure CDN Premium (Verizon)</div>
+                            <div class="component-desc">300+ edge locations, DDoS integrated, 50 Tbps capacity</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>2. API Management Layer</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">📋</div>
+                        <div class="component-info">
+                            <div class="component-name">APIM (Standard Tier)</div>
+                            <div class="component-desc">Rate limiting: 10k req/min | Caching: 1GB | 99.95% SLA</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>3. Container Orchestration (AKS)</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">☸️</div>
+                        <div class="component-info">
+                            <div class="component-name">AKS Cluster</div>
+                            <div class="component-desc">3 Availability Zones | System Nodes: 3 (Standard_D4s_v3) | Workload Nodes: 15-24 (Standard_D4s_v3)</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📦</div>
+                        <div class="component-info">
+                            <div class="component-name">5 Microservices</div>
+                            <div class="component-desc">Auth Service (5 replicas) | API Gateway (8 replicas) | Image Processing (10 replicas) | Fraud Detection (6 replicas) | NLP Service (5 replicas)</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🔗</div>
+                        <div class="component-info">
+                            <div class="component-name">Service Mesh (Istio)</div>
+                            <div class="component-desc">Traffic management, circuit breaking, mutual TLS</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>4. Data Layer</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">💾</div>
+                        <div class="component-info">
+                            <div class="component-name">Azure SQL (Primary)</div>
+                            <div class="component-desc">Business Critical Tier | 8 vCores | 500GB storage | 99.995% SLA | Read/Write here</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🔵</div>
+                        <div class="component-info">
+                            <div class="component-name">Azure SQL (Read Replica)</div>
+                            <div class="component-desc">Same region replica | Reduces primary load | 5 concurrent readers</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📊</div>
+                        <div class="component-info">
+                            <div class="component-name">CosmosDB</div>
+                            <div class="component-desc">Multi-region, Multi-write | 4 regions (East US, West US 2, Europe, Asia) | Throughput: 50k RU/s</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📦</div>
+                        <div class="component-info">
+                            <div class="component-name">Blob Storage (ZRS)</div>
+                            <div class="component-desc">Zone Redundant Storage | 500GB+ | Auto-replication across 3 zones</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📈</div>
+                        <div class="component-info">
+                            <div class="component-name">PostgreSQL (Analytics)</div>
+                            <div class="component-desc">Hyperscale | 256GB RAM | Real-time analytics queries</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>5. Cache & Queue</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">⚡</div>
+                        <div class="component-info">
+                            <div class="component-name">Redis Cache (Premium)</div>
+                            <div class="component-desc">Zone Redundant | 6GB capacity | 100k ops/sec | Persistence enabled</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📬</div>
+                        <div class="component-info">
+                            <div class="component-name">Service Bus Queue</div>
+                            <div class="component-desc">Premium Tier | Dead-letter queue | Auto-forward enabled</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>6. Security & Monitoring</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">🔐</div>
+                        <div class="component-info">
+                            <div class="component-name">Key Vault</div>
+                            <div class="component-desc">All secrets, keys, certificates | Soft delete enabled | 90-day retention</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📊</div>
+                        <div class="component-info">
+                            <div class="component-name">Application Insights</div>
+                            <div class="component-desc">Real-time monitoring, alerts, 30-day retention</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📋</div>
+                        <div class="component-info">
+                            <div class="component-name">Log Analytics</div>
+                            <div class="component-desc">All logs centralized, KQL queries, 30-day retention</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>🎯 HA Configuration - Prod</h3>
+                <div class="ha-config">
+                    <h4>✅ High Availability Features</h4>
+                    <ul class="ha-list">
+                        <li>Multi-AZ deployment (3 Availability Zones)</li>
+                        <li>Auto-scaling: 15-24 worker nodes based on load</li>
+                        <li>Pod disruption budgets for safe node drains</li>
+                        <li>Network policies for east-west traffic control</li>
+                        <li>Health checks every 10 seconds</li>
+                        <li>Circuit breakers on all external calls</li>
+                        <li>Retry logic with exponential backoff</li>
+                        <li>Rate limiting: 10k req/min per API endpoint</li>
+                        <li>Connection pooling to databases</li>
+                        <li>Persistence for Redis cache</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: DR Region -->
+        <div id="dr" class="content-section">
+            <div class="card">
+                <h2>🆘 DR Region (West US 2) - Warm Standby</h2>
+
+                <div class="highlight-box">
+                    <strong>Role:</strong> Warm standby environment that automatically receives replicated data, maintains scaled-down workload capacity (50%), and can promote to primary in &lt;1 minute.
+                </div>
+
+                <h3>🏗️ DR Architecture Stack</h3>
+
+                <h4>1. Entry Point & Distribution (Scaled Down)</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">🌐</div>
+                        <div class="component-info">
+                            <div class="component-name">Traffic Manager</div>
+                            <div class="component-desc">Secondary endpoint: claims-dr.trafficmanager.net | Ready for promotion</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🛡️</div>
+                        <div class="component-info">
+                            <div class="component-name">DDoS Protection Standard</div>
+                            <div class="component-desc">West US 2 datacenter, same configuration</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🌍</div>
+                        <div class="component-info">
+                            <div class="component-name">Azure CDN Premium</div>
+                            <div class="component-desc">Same premium tier configuration</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>2. API Management Layer</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">📋</div>
+                        <div class="component-info">
+                            <div class="component-name">APIM (Standard Tier)</div>
+                            <div class="component-desc">Synchronized policies from Prod | Ready to accept traffic</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>3. Container Orchestration (AKS - Scaled Down)</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">☸️</div>
+                        <div class="component-info">
+                            <div class="component-name">AKS Cluster (Scaled Down)</div>
+                            <div class="component-desc">3 Availability Zones | System Nodes: 3 | Workload Nodes: 8-12 (50% of Prod) | Can auto-scale up</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📦</div>
+                        <div class="component-info">
+                            <div class="component-name">5 Microservices (Scaled Down)</div>
+                            <div class="component-desc">Auth Service (3 replicas) | API Gateway (4 replicas) | Image Processing (5 replicas) | Fraud Detection (3 replicas) | NLP Service (2 replicas)</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🔗</div>
+                        <div class="component-info">
+                            <div class="component-name">Service Mesh (Istio)</div>
+                            <div class="component-desc">Same configuration as Prod</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>4. Data Layer (Replicated)</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">💾</div>
+                        <div class="component-info">
+                            <div class="component-name">Azure SQL (Secondary/Replica)</div>
+                            <div class="component-desc">Read-only until failover | Geo-replica of Prod | RPO: 5 minutes</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">🔵</div>
+                        <div class="component-info">
+                            <div class="component-name">Azure SQL (Read Replica)</div>
+                            <div class="component-desc">Same region replica for read scaling</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📊</div>
+                        <div class="component-info">
+                            <div class="component-name">CosmosDB (Active-Active)</div>
+                            <div class="component-desc">Active write region | Multi-master enabled | Instant sync</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📦</div>
+                        <div class="component-info">
+                            <div class="component-name">Blob Storage (GRS)</div>
+                            <div class="component-desc">Geo-redundant backup | Auto-synced from Prod</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📈</div>
+                        <div class="component-info">
+                            <div class="component-name">PostgreSQL (Analytics Replica)</div>
+                            <div class="component-desc">Read replica, can promote during DR</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>5. Cache & Queue</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">⚡</div>
+                        <div class="component-info">
+                            <div class="component-name">Redis Cache (Premium)</div>
+                            <div class="component-desc">Linked to Prod | 6GB capacity | Synchronized sessions</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📬</div>
+                        <div class="component-info">
+                            <div class="component-name">Service Bus Queue</div>
+                            <div class="component-desc">Premium tier | Geo-pairing enabled</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h4>6. Security & Monitoring</h4>
+                <div class="component-stack">
+                    <div class="component">
+                        <div class="component-icon">🔐</div>
+                        <div class="component-info">
+                            <div class="component-name">Key Vault</div>
+                            <div class="component-desc">Synchronized from Prod | Soft delete enabled</div>
+                        </div>
+                    </div>
+                    <div class="component">
+                        <div class="component-icon">📊</div>
+                        <div class="component-info">
+                            <div class="component-name">Application Insights</div>
+                            <div class="component-desc">Mirrored monitoring, alerts for failover</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>🎯 HA Configuration - DR</h3>
+                <div class="ha-config">
+                    <h4>✅ High Availability Features</h4>
+                    <ul class="ha-list">
+                        <li>Multi-AZ deployment (3 Availability Zones)</li>
+                        <li>Scaled down to 50% capacity for cost optimization</li>
+                        <li>Auto-scale triggers to increase pods during failover</li>
+                        <li>Continuous data replication from Prod</li>
+                        <li>Health checks every 10 seconds</li>
+                        <li>Automatic failover < 1 minute via Traffic Manager</li>
+                        <li>Data consistency across all replicated stores</li>
+                        <li>Synchronized caching strategy</li>
+                        <li>Database failover group configured</li>
+                        <li>Read-only mode until promotion</li>
+                    </ul>
+                </div>
+
+                <h3>⚠️ Failover Scenarios</h3>
+                <div class="failover-config">
+                    <h4>📌 Planned Failover (Maintenance)</h4>
+                    <ul class="ha-list">
+                        <li>Disable write operations on Prod (5 min grace period)</li>
+                        <li>Wait for all data to replicate to DR</li>
+                        <li>Promote DR to primary (make SQL writable)</li>
+                        <li>Update Traffic Manager priority</li>
+                        <li>Scale up AKS nodes if needed</li>
+                        <li>Run smoke tests</li>
+                        <li>Redirect user traffic</li>
+                    </ul>
+                </div>
+
+                <div class="failover-config">
+                    <h4>🚨 Unplanned Failover (Disaster)</h4>
+                    <ul class="ha-list">
+                        <li>Traffic Manager detects Prod health probe failures</li>
+                        <li>Automatic switch to DR endpoint (< 10 seconds)</li>
+                        <li>DR promoted to primary (SQL becomes writable)</li>
+                        <li>AKS auto-scales up to handle full load</li>
+                        <li>Session data restored from Redis</li>
+                        <li>Service Bus replayed from dead-letter queue</li>
+                        <li>Application continues on DR with zero downtime</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Replication & Failover -->
+        <div id="replication" class="content-section">
+            <div class="card">
+                <h2>🔄 Replication & Failover Strategy</h2>
+
+                <h3>📊 Data Replication Matrix</h3>
+                <table class="diagram-table">
+                    <thead>
+                        <tr>
+                            <th>Data Store</th>
+                            <th>Replication Type</th>
+                            <th>RPO (Objective)</th>
+                            <th>RTO (Objective)</th>
+                            <th>Failover</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Azure SQL</strong></td>
+                            <td>Geo-replica (Async)</td>
+                            <td>5 minutes</td>
+                            <td>30 seconds</td>
+                            <td>Auto-failover group</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CosmosDB</strong></td>
+                            <td>Multi-region, Multi-master</td>
+                            <td>&lt; 1 second</td>
+                            <td>&lt; 100ms</td>
+                            <td>Automatic (no intervention)</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Blob Storage</strong></td>
+                            <td>GRS (Geo-redundant)</td>
+                            <td>15 minutes</td>
+                            <td>1 hour (RA-GRS: instant read)</td>
+                            <td>Manual or automatic</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Redis Cache</strong></td>
+                            <td>Zone-redundant + linked to DR</td>
+                            <td>&lt; 1 second</td>
+                            <td>&lt; 100ms</td>
+                            <td>Manual promotion</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Service Bus</strong></td>
+                            <td>Geo-pair with disaster recovery</td>
+                            <td>N/A (queue)</td>
+                            <td>&lt; 5 minutes</td>
+                            <td>Auto-failover enabled</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PostgreSQL</strong></td>
+                            <td>Read replica (logical)</td>
+                            <td>&lt; 1 second</td>
+                            <td>5 minutes (promote read replica)</td>
+                            <td>Manual promotion</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>🔄 Active-Active vs Active-Passive</h3>
+                <div class="replication-flow">
+                    <div style="margin-bottom: 20px;">
+                        <strong style="color: #0078d4; font-size: 1.1em;">Current Strategy: Hybrid</strong>
+                    </div>
+                    <div class="flow-item">
+                        <div style="flex: 1;">
+                            <strong>🟢 Active-Active:</strong><br/>
+                            • CosmosDB (multi-region)<br/>
+                            • Redis Cache (sync)<br/>
+                            • Service Bus (geo-pair)
+                        </div>
+                        <div style="flex: 1; padding: 0 20px; text-align: center; color: #0078d4;">
+                            ↔<br/>Write to Both
+                        </div>
+                        <div style="flex: 1;">
+                            <strong>🟡 Active-Passive:</strong><br/>
+                            • Azure SQL (geo-replica)<br/>
+                            • Blob Storage (GRS)<br/>
+                            • PostgreSQL (read replica)
+                        </div>
+                    </div>
+                </div>
+
+                <h3>⏱️ Failover Timeline</h3>
+                <div class="flow-diagram">
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">T+0: Prod Region Failure Detected</div>
+                            <div class="flow-step-desc">Health probe on Traffic Manager fails (10s timeout)</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">T+5s: Traffic Reroute</div>
+                            <div class="flow-step-desc">Traffic Manager switches endpoint to DR (DNS + data center routing)</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">T+15s: AKS Scale-Up</div>
+                            <div class="flow-step-desc">DR AKS cluster auto-scales from 8-12 to 15-24 pods</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">T+30s: SQL Promotion</div>
+                            <div class="flow-step-desc">Azure SQL geo-replica promotes to writable primary</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">T+45s: Full Capacity</div>
+                            <div class="flow-step-desc">DR cluster fully scaled, all services ready, writes enabled</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">T+1min: System Nominal</div>
+                            <div class="flow-step-desc">DR now operates as primary, RTO achieved, RPO ~ 5 min data loss</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>🔄 Replication Architecture Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-Diagram \
+  --name="Replication Architecture" \
+  --width="6000" \
+  --height="4000"
+
+# Production Region
+@drawio Add-Region --name="Prod (East US)" --position="100,100" --color="#0078d4"
+
+@drawio Add-Component --region="Prod" \
+  --name="SQL Primary" \
+  --position="150,150" \
+  --icon="database"
+
+@drawio Add-Component --region="Prod" \
+  --name="Blob Storage (ZRS)" \
+  --position="150,250" \
+  --icon="storage"
+
+@drawio Add-Component --region="Prod" \
+  --name="CosmosDB (Write)" \
+  --position="150,350" \
+  --icon="document"
+
+# Replication Arrows
+@drawio Add-Arrow \
+  --from="SQL Primary" \
+  --to="SQL Secondary" \
+  --label="Geo-replica (5min RPO)" \
+  --style="async-arrow" \
+  --color="#d83b01"
+
+@drawio Add-Arrow \
+  --from="Blob Storage" \
+  --to="Blob DR" \
+  --label="GRS Auto-replication" \
+  --style="dashed" \
+  --color="#107c10"
+
+@drawio Add-Arrow \
+  --from="CosmosDB" \
+  --to="CosmosDB DR" \
+  --label="Multi-master (<1s)" \
+  --style="solid" \
+  --color="#107c10"
+
+# DR Region
+@drawio Add-Region --name="DR (West US 2)" --position="3000,100" --color="#107c10"
+
+@drawio Add-Component --region="DR" \
+  --name="SQL Secondary" \
+  --position="3150,150" \
+  --icon="database-secondary"
+
+@drawio Add-Component --region="DR" \
+  --name="Blob Storage (GRS)" \
+  --position="3150,250" \
+  --icon="storage-secondary"
+
+@drawio Add-Component --region="DR" \
+  --name="CosmosDB (Write)" \
+  --position="3150,350" \
+  --icon="document-secondary"
+
+@drawio Export --format="svg"
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 5: MCP High Availability -->
+        <div id="mcpha" class="content-section">
+            <div class="card">
+                <h2>🔌 MCP High Availability Deployment</h2>
+
+                <div class="success-box">
+                    <strong>Strategy:</strong> All 10 MCPs deployed across both Prod and DR regions with synchronized state, ensuring zero data loss and continuous automation.
+                </div>
+
+                <h3>📍 MCP Distribution Across Regions</h3>
+                <div class="mcp-deployment">
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">1️⃣ GitHub MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> Primary CI/CD<br/>
+                            <strong>DR:</strong> Standby mirror<br/>
+                            <strong>HA:</strong> GitHub Actions across both
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">2️⃣ Filesystem MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> BRD in Blob Storage<br/>
+                            <strong>DR:</strong> Geo-replicated<br/>
+                            <strong>HA:</strong> GRS backup
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">🎨 DrawIO MCP (PRIMARY)</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> Diagram creation<br/>
+                            <strong>DR:</strong> Ready to export<br/>
+                            <strong>HA:</strong> XML in version control
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">4️⃣ Codebase MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> Code analysis<br/>
+                            <strong>DR:</strong> Standby analysis<br/>
+                            <strong>HA:</strong> Git repos replicated
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">5️⃣ Fetch MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> API testing<br/>
+                            <strong>DR:</strong> Tests against DR APIs<br/>
+                            <strong>HA:</strong> Test results in CosmosDB
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">6️⃣ Puppeteer MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> E2E automation<br/>
+                            <strong>DR:</strong> Ready for execution<br/>
+                            <strong>HA:</strong> Screenshots in Blob
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">7️⃣ Web Scraper MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> Metrics collection<br/>
+                            <strong>DR:</strong> Scrapes both regions<br/>
+                            <strong>HA:</strong> Data in PostgreSQL
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">8️⃣ Terraform MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> IaC deployment<br/>
+                            <strong>DR:</strong> DR infrastructure<br/>
+                            <strong>HA:</strong> State in remote backend
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">9️⃣ Security MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> Code scanning<br/>
+                            <strong>DR:</strong> Standby scanning<br/>
+                            <strong>HA:</strong> Reports in GitHub
+                        </div>
+                    </div>
+
+                    <div class="mcp-item">
+                        <div class="mcp-item-title">🔟 PostgreSQL MCP</div>
+                        <div class="mcp-item-desc">
+                            <strong>Prod:</strong> Analytics queries<br/>
+                            <strong>DR:</strong> Read replica<br/>
+                            <strong>HA:</strong> 99.95% uptime
+                        </div>
+                    </div>
+                </div>
+
+                <h3>🎯 MCP Deployment Architecture</h3>
+                <table class="diagram-table">
+                    <thead>
+                        <tr>
+                            <th>MCP</th>
+                            <th>Prod Instance</th>
+                            <th>DR Instance</th>
+                            <th>State Synchronization</th>
+                            <th>Failover</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>GitHub</strong></td>
+                            <td>Primary CI/CD runner</td>
+                            <td>Mirror (read-only)</td>
+                            <td>Real-time webhooks</td>
+                            <td>Automatic on Prod failure</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Filesystem</strong></td>
+                            <td>Writes to Blob Storage</td>
+                            <td>Reads from GRS copy</td>
+                            <td>Blob Storage ZRS</td>
+                            <td>Transparent failover</td>
+                        </tr>
+                        <tr>
+                            <td><strong>🎨 DrawIO</strong></td>
+                            <td>Diagram generation</td>
+                            <td>XML export ready</td>
+                            <td>Git version control</td>
+                            <td>Export to DR Blob</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Codebase</strong></td>
+                            <td>Analyzes main branch</td>
+                            <td>Analyzes replicated repo</td>
+                            <td>Git push/pull</td>
+                            <td>Automatic on failover</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Fetch</strong></td>
+                            <td>Tests Prod APIs (APIM)</td>
+                            <td>Tests DR APIs (APIM)</td>
+                            <td>Results in CosmosDB</td>
+                            <td>Redirects to DR endpoint</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Puppeteer</strong></td>
+                            <td>Tests Prod Portal</td>
+                            <td>Ready to test DR Portal</td>
+                            <td>Screenshots in Blob</td>
+                            <td>Switches to DR URL</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Web Scraper</strong></td>
+                            <td>Collects Prod metrics</td>
+                            <td>Collects DR metrics</td>
+                            <td>PostgreSQL analytics</td>
+                            <td>Aggregates both regions</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Terraform</strong></td>
+                            <td>Manages Prod resources</td>
+                            <td>Manages DR resources</td>
+                            <td>Remote state backend</td>
+                            <td>Can deploy to DR</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Security</strong></td>
+                            <td>Scans Prod code</td>
+                            <td>Scans replicated repo</td>
+                            <td>Reports in GitHub</td>
+                            <td>Continuous scanning</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PostgreSQL</strong></td>
+                            <td>Primary analytics</td>
+                            <td>Read replica (promote-able)</td>
+                            <td>Logical replication</td>
+                            <td>Auto-promote on failover</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h3>🔄 MCP Synchronization Strategy</h3>
+                <div class="ha-config">
+                    <h4>✅ MCP State Synchronization</h4>
+                    <ul class="ha-list">
+                        <li><strong>GitHub:</strong> Webhooks trigger both regions, PR status synced</li>
+                        <li><strong>Filesystem:</strong> All files in Blob Storage with ZRS/GRS</li>
+                        <li><strong>DrawIO:</strong> Diagrams in XML, version controlled in Git</li>
+                        <li><strong>Codebase:</strong> Repositories mirrored, analysis results in CosmosDB</li>
+                        <li><strong>Fetch:</strong> Test results stored in CosmosDB (multi-region)</li>
+                        <li><strong>Puppeteer:</strong> Test reports and screenshots in Blob Storage</li>
+                        <li><strong>Web Scraper:</strong> Metrics aggregated in PostgreSQL (replicated)</li>
+                        <li><strong>Terraform:</strong> State file in Azure Storage (ZRS) with remote backend</li>
+                        <li><strong>Security:</strong> Scan reports committed to Git, synced to GitHub</li>
+                        <li><strong>PostgreSQL:</strong> Logical replication to DR read replica</li>
+                    </ul>
+                </div>
+
+                <h3>🎯 MCP Failover Workflow</h3>
+                <div class="flow-diagram">
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">1. Prod Failure Detected</div>
+                            <div class="flow-step-desc">Health checks on all services fail</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">2. GitHub Actions Trigger</div>
+                            <div class="flow-step-desc">Backup workflow activated in GitHub MCP</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">3. DR MCPs Activated</div>
+                            <div class="flow-step-desc">All 10 MCPs switch to DR instances</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">4. State Promotion</div>
+                            <div class="flow-step-desc">PostgreSQL read replica promoted to primary</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">5. Traffic Redirect</div>
+                            <div class="flow-step-desc">Traffic Manager routes to DR endpoints</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">6. Notifications & Logging</div>
+                            <div class="flow-step-desc">Alerts sent, failover documented in logs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 6: DrawIO Commands -->
+        <div id="drawio" class="content-section">
+            <div class="card">
+                <h2>📐 DrawIO MCP Commands - Prod/DR Architecture</h2>
+
+                <h3>1. Create Main Architecture Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-Diagram \
+  --name="Azure Prod-DR Architecture" \
+  --template="azure-cloud" \
+  --width="12000" \
+  --height="8000" \
+  --dpi="300"
+
+# Add regions with different colors
+@drawio Add-Container \
+  --name="Production Region (East US)" \
+  --color="#0078d4" \
+  --position="100,100" \
+  --width="5500" \
+  --height="7800"
+
+@drawio Add-Container \
+  --name="DR Region (West US 2)" \
+  --color="#107c10" \
+  --position="6100,100" \
+  --width="5500" \
+  --height="7800"
+                </div>
+
+                <h3>2. Add Prod Region Components</h3>
+                <div class="drawio-command">
+# Entry Point
+@drawio Add-AzureService \
+  --name="Traffic Manager" \
+  --service="traffic-manager" \
+  --region="Prod" \
+  --position="300,150" \
+  --label="Global LB\n99.95% SLA"
+
+@drawio Add-AzureService \
+  --name="DDoS Protection" \
+  --service="ddos-protection" \
+  --region="Prod" \
+  --position="300,280" \
+  --label="Layer 3-4\n100Gbps"
+
+@drawio Add-AzureService \
+  --name="CDN Premium" \
+  --service="cdn" \
+  --region="Prod" \
+  --position="300,410" \
+  --label="300+ edges\n50 Tbps"
+
+# API Management
+@drawio Add-AzureService \
+  --name="APIM" \
+  --service="api-management" \
+  --region="Prod" \
+  --position="300,550" \
+  --label="Standard Tier\n10k req/min"
+
+# Compute
+@drawio Add-AzureService \
+  --name="AKS Cluster" \
+  --service="kubernetes" \
+  --region="Prod" \
+  --position="300,700" \
+  --label="3-AZ\n24-34 Pods"
+
+# Data Storage
+@drawio Add-AzureService \
+  --name="SQL Primary" \
+  --service="sql-database" \
+  --region="Prod" \
+  --position="600,700" \
+  --label="Business Critical\n8 vCore"
+
+@drawio Add-AzureService \
+  --name="SQL Replica" \
+  --service="sql-database" \
+  --region="Prod" \
+  --position="900,700" \
+  --label="Read Replica\nSame Zone"
+
+@drawio Add-AzureService \
+  --name="CosmosDB" \
+  --service="cosmosdb" \
+  --region="Prod" \
+  --position="600,850" \
+  --label="Multi-region\n50k RU/s"
+
+@drawio Add-AzureService \
+  --name="Blob Storage" \
+  --service="blob-storage" \
+  --region="Prod" \
+  --position="900,850" \
+  --label="ZRS\n500GB"
+
+# Cache & Queue
+@drawio Add-AzureService \
+  --name="Redis Cache" \
+  --service="redis" \
+  --region="Prod" \
+  --position="600,1000" \
+  --label="Premium ZRS\n6GB"
+
+@drawio Add-AzureService \
+  --name="Service Bus" \
+  --service="service-bus" \
+  --region="Prod" \
+  --position="900,1000" \
+  --label="Premium\nGeo-paired"
+                </div>
+
+                <h3>3. Add DR Region Components</h3>
+                <div class="drawio-command">
+# Same components but scaled down and labeled as DR
+@drawio Add-AzureService \
+  --name="Traffic Manager" \
+  --service="traffic-manager" \
+  --region="DR" \
+  --position="6300,150" \
+  --label="Failover Target\nStandby"
+
+@drawio Add-AzureService \
+  --name="APIM" \
+  --service="api-management" \
+  --region="DR" \
+  --position="6300,550" \
+  --label="Synced Policies\nStandby"
+
+@drawio Add-AzureService \
+  --name="AKS Cluster" \
+  --service="kubernetes" \
+  --region="DR" \
+  --position="6300,700" \
+  --label="3-AZ\n8-12 Pods (50%)" \
+  --color="#d4edda"
+
+@drawio Add-AzureService \
+  --name="SQL Secondary" \
+  --service="sql-database" \
+  --region="DR" \
+  --position="6600,700" \
+  --label="Geo-replica\nRead-only"
+
+@drawio Add-AzureService \
+  --name="CosmosDB" \
+  --service="cosmosdb" \
+  --region="DR" \
+  --position="6600,850" \
+  --label="Multi-write\nActive-Active"
+
+@drawio Add-AzureService \
+  --name="Blob Storage" \
+  --service="blob-storage" \
+  --region="DR" \
+  --position="6900,850" \
+  --label="GRS\nAuto-synced"
+                </div>
+
+                <h3>4. Add Replication Connectors</h3>
+                <div class="drawio-command">
+# Data replication flows
+@drawio Add-Connection \
+  --from="SQL Primary" \
+  --to="SQL Secondary" \
+  --type="async-replication" \
+  --label="Geo-replica\nRPO: 5min" \
+  --style="dashed-red" \
+  --thickness="2"
+
+@drawio Add-Connection \
+  --from="CosmosDB (Prod)" \
+  --to="CosmosDB (DR)" \
+  --type="multi-master" \
+  --label="Active-Active\n<1sec" \
+  --style="solid-green" \
+  --thickness="3"
+
+@drawio Add-Connection \
+  --from="Blob Storage (Prod)" \
+  --to="Blob Storage (DR)" \
+  --type="geo-redundant" \
+  --label="GRS\n15min RPO" \
+  --style="dashed-orange" \
+  --thickness="2"
+
+# Cross-region network
+@drawio Add-Connection \
+  --from="APIM (Prod)" \
+  --to="APIM (DR)" \
+  --type="network-peering" \
+  --label="1Gbps Backbone" \
+  --style="solid-blue" \
+  --thickness="3"
+                </div>
+
+                <h3>5. Add MCP Integration Layer</h3>
+                <div class="drawio-command">
+@drawio Add-Container \
+  --name="MCP Layer" \
+  --position="100,8000" \
+  --width="11500" \
+  --height="600" \
+  --color="#f0f0f0"
+
+@drawio Add-MCP-Node --name="GitHub" --position="200,8050"
+@drawio Add-MCP-Node --name="Filesystem" --position="800,8050"
+@drawio Add-MCP-Node --name="🎨 DrawIO" --position="1400,8050" --highlight="true"
+@drawio Add-MCP-Node --name="Codebase" --position="2000,8050"
+@drawio Add-MCP-Node --name="Fetch" --position="2600,8050"
+@drawio Add-MCP-Node --name="Puppeteer" --position="3200,8050"
+@drawio Add-MCP-Node --name="Scraper" --position="3800,8050"
+@drawio Add-MCP-Node --name="Terraform" --position="4400,8050"
+@drawio Add-MCP-Node --name="Security" --position="5000,8050"
+@drawio Add-MCP-Node --name="PostgreSQL" --position="5600,8050"
+
+# Connect MCPs to components
+@drawio Add-Connection \
+  --from="DrawIO" \
+  --to="Architecture Diagram" \
+  --type="command"
+                </div>
+
+                <h3>6. Export Diagrams</h3>
+                <div class="drawio-command">
+# Export in multiple formats
+@drawio Export \
+  --format="png" \
+  --dpi="300" \
+  --filename="prod-dr-architecture-hires.png"
+
+@drawio Export \
+  --format="svg" \
+  --filename="prod-dr-architecture-web.svg"
+
+@drawio Export \
+  --format="pdf" \
+  --filename="prod-dr-architecture.pdf"
+
+@drawio Export \
+  --format="xml" \
+  --filename="prod-dr-architecture.drawio" \
+  --purpose="version-control"
+
+# Generate markdown documentation
+@drawio Document \
+  --format="markdown" \
+  --include-specifications="true" \
+  --filename="PROD_DR_ARCHITECTURE.md"
+                </div>
+
+                <h3>7. Create Replication Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-Diagram \
+  --name="Data Replication Flow" \
+  --width="8000" \
+  --height="6000"
+
+@drawio Add-Process \
+  --name="Prod Write Operation" \
+  --position="100,100"
+
+@drawio Add-Arrow \
+  --label="RPO: 5 min" \
+  --from="Prod SQL" \
+  --to="DR SQL Replica"
+
+@drawio Add-Process \
+  --name="DR Failover" \
+  --position="500,300" \
+  --color="#d83b01"
+
+@drawio Add-Arrow \
+  --label="RTO: 30 sec" \
+  --from="SQL Promotion" \
+  --to="Accept Writes"
+
+@drawio Export --format="svg"
+                </div>
+
+                <h3>8. Create Failover Workflow Diagram</h3>
+                <div class="drawio-command">
+@drawio Create-Diagram \
+  --name="Failover Workflow" \
+  --template="flowchart" \
+  --width="6000" \
+  --height="8000"
+
+@drawio Add-Flow-Start \
+  --label="Prod Failure Detected"
+
+@drawio Add-Decision \
+  --label="Manual or Auto?" \
+  --yes="Automatic Failover" \
+  --no="Manual Approval"
+
+@drawio Add-Process \
+  --label="Traffic Manager Redirect" \
+  --rto="10 seconds"
+
+@drawio Add-Process \
+  --label="AKS Scale-Up" \
+  --rto="15 seconds"
+
+@drawio Add-Process \
+  --label="SQL Promote Replica" \
+  --rto="30 seconds"
+
+@drawio Add-Process \
+  --label="Enable Writes on DR" \
+  --rto="45 seconds"
+
+@drawio Add-Flow-End \
+  --label="DR Primary - Complete"
+
+@drawio Export --format="png" --dpi="300"
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 7: Deployment Guide -->
+        <div id="deployment" class="content-section">
+            <div class="card">
+                <h2>⚙️ Deployment & Configuration Guide</h2>
+
+                <h3>📋 Pre-Deployment Checklist</h3>
+                <div class="ha-config">
+                    <h4>✅ Requirements</h4>
+                    <ul class="ha-list">
+                        <li>Azure subscription with global reach</li>
+                        <li>Resource Groups in Prod (East US) and DR (West US 2)</li>
+                        <li>Service Principal with Contributor role</li>
+                        <li>GitHub repository with Actions enabled</li>
+                        <li>Terraform backend storage account</li>
+                        <li>Key Vault for secrets management</li>
+                        <li>Application Insights workspace</li>
+                        <li>Log Analytics workspace</li>
+                    </ul>
+                </div>
+
+                <h3>🚀 Deployment Steps</h3>
+                <div class="flow-diagram">
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">Step 1: Infrastructure Setup (Terraform)</div>
+                            <div class="flow-step-desc">Deploy base Azure resources: VNet, Traffic Manager, Security groups</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">Step 2: Prod Region Deployment</div>
+                            <div class="flow-step-desc">AKS cluster, databases, storage, monitoring in East US</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">Step 3: DR Region Setup</div>
+                            <div class="flow-step-desc">Mirror infrastructure with reduced capacity in West US 2</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">Step 4: Replication Configuration</div>
+                            <div class="flow-step-desc">Enable geo-replication, CosmosDB multi-region, Service Bus pairing</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">Step 5: MCP Deployment</div>
+                            <div class="flow-step-desc">Deploy all 10 MCPs across both regions</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">Step 6: Failover Testing</div>
+                            <div class="flow-step-desc">Test all failover scenarios and validate RTO/RPO</div>
+                        </div>
+                    </div>
+                    <div class="flow-item">
+                        <div>
+                            <div class="flow-step-title">Step 7: Go Live</div>
+                            <div class="flow-step-desc">Enable production traffic, continuous monitoring</div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3>💰 Cost Estimation</h3>
+                <div class="cost-box">
+                    <div class="cost-row">
+                        <div><strong>Prod AKS (3-month avg)</strong></div>
+                        <div>$4,200</div>
+                    </div>
+                    <div class="cost-row">
+                        <div><strong>DR AKS (50% scaled)</strong></div>
+                        <div>$2,100</div>
+                    </div>
+                    <div class="cost-row">
+                        <div><strong>Azure SQL (Geo-replica)</strong></div>
+                        <div>$1,800</div>
+                    </div>
+                    <div class="cost-row">
+                        <div><strong>CosmosDB (Multi-region)</strong></div>
+                        <div>$1,500</div>
+                    </div>
+                    <div class="cost-row">
+                        <div><strong>Storage (ZRS/GRS)</strong></div>
+                        <div>$600</div>
+                    </div>
+                    <div class="cost-row">
+                        <div><strong>Traffic Manager & CDN</strong></div>
+                        <div>$400</div>
+                    </div>
+                    <div class="cost-row">
+                        <div><strong>Other (Redis, Bus, Monitor)</strong></div>
+                        <div>$800</div>
+                    </div>
+                    <div class="cost-row">
+                        <div><strong>TOTAL MONTHLY</strong></div>
+                        <div>$11,400</div>
+                    </div>
+                </div>
+
+                <h3>📊 SLA & Metrics</h3>
+                <table class="diagram-table">
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Target</th>
+                            <th>Measurement</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Overall Uptime</strong></td>
+                            <td>99.95%</td>
+                            <td>Composite of all services</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RTO (Failover)</strong></td>
+                            <td>&lt; 1 minute</td>
+                            <td>Traffic Manager detection + DNS</td>
+                        </tr>
+                        <tr>
+                            <td><strong>RPO (Data Loss)</strong></td>
+                            <td>&lt; 5 minutes</td>
+                            <td>SQL geo-replica lag</td>
+                        </tr>
+                        <tr>
+                            <td><strong>API Response Time</strong></td>
+                            <td>p99 &lt; 500ms</td>
+                            <td>APIM analytics</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Database Query Time</strong></td>
+                            <td>p99 &lt; 200ms</td>
+                            <td>SQL Performance Insights</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Pod Restart Time</strong></td>
+                            <td>&lt; 30 seconds</td>
+                            <td>AKS monitoring</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <footer>
+            <p><strong>🎨 DrawIO MCP - Azure Prod/DR Architecture with HA</strong></p>
+            <p>Health Insurance Claims System | Multi-Region Enterprise Deployment</p>
+            <p>99.95% SLA | &lt;1min RTO | &lt;5min RPO | 10 MCPs HA | $11.4k/month</p>
+            <p>April 20, 2026 | Enterprise Edition v1.0</p>
+        </footer>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
