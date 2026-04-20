@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Azure Cloud Architecture - Mermaid MCP Diagram</title>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 2000px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: slideDown 0.6s ease-out;
+        }
+
+        header h1 {
+            color: #0078d4;
+            font-size: 2.2em;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        header p {
+            color: #666;
+            font-size: 0.95em;
+            margin: 8px 0;
+        }
+
+        .badges {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            background: white;
+            color: #0078d4;
+            border: 2px solid #0078d4;
+            padding: 12px 25px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            font-size: 0.95em;
+        }
+
+        .tab-btn:hover {
+            background: #f0f0f0;
+            transform: translateY(-2px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            color: white;
+            border-color: transparent;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        .mermaid-container {
+            background: white;
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow-x: auto;
+        }
+
+        .mermaid {
+            display: flex;
+            justify-content: center;
+            min-height: 800px;
+        }
+
+        .info-section {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            animation: fadeInUp 0.6s ease-out;
+        }
+
+        .info-section h3 {
+            color: #0078d4;
+            margin-bottom: 15px;
+            font-size: 1.2em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .info-section h4 {
+            color: #333;
+            margin: 15px 0 10px 0;
+            font-size: 1em;
+            margin-top: 20px;
+        }
+
+        .info-section p {
+            color: #666;
+            line-height: 1.6;
+            margin: 10px 0;
+            font-size: 0.95em;
+        }
+
+        .component-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .component-card {
+            background: linear-gradient(135deg, #e3f2fd 0%, #f3e5f5 100%);
+            border-left: 4px solid #0078d4;
+            padding: 15px;
+            border-radius: 8px;
+        }
+
+        .component-card strong {
+            color: #0078d4;
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .component-card p {
+            font-size: 0.9em;
+            color: #555;
+        }
+
+        .resource-group {
+            background: #f5f5f5;
+            border: 2px solid #0078d4;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+        }
+
+        .resource-group code {
+            background: #e3f2fd;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            color: #0078d4;
+        }
+
+        .feature-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .feature-list li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .feature-list li:last-child {
+            border-bottom: none;
+        }
+
+        .feature-list li:before {
+            content: "✓";
+            color: #107c10;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .comparison-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 15px 0;
+        }
+
+        .comparison-table th {
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            color: white;
+            padding: 12px;
+            text-align: left;
+        }
+
+        .comparison-table td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .comparison-table tr:hover {
+            background: #f5f5f5;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #0078d4 0%, #107c10 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .code-block {
+            background: #2d2d2d;
+            color: #f8f8f2;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 0.85em;
+            line-height: 1.5;
+            margin: 15px 0;
+            border-left: 4px solid #0078d4;
+        }
+
+        .toc {
+            background: #f9f9f9;
+            border-left: 4px solid #0078d4;
+            padding: 20px;
+            border-radius: 8px;
+            margin: 15px 0;
+        }
+
+        .toc h4 {
+            color: #0078d4;
+            margin-bottom: 12px;
+        }
+
+        .toc ol {
+            margin-left: 20px;
+        }
+
+        .toc li {
+            margin: 8px 0;
+            color: #555;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        footer {
+            text-align: center;
+            color: white;
+            margin-top: 40px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 1.5em;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+
+            .tab-btn {
+                width: 100%;
+            }
+
+            .mermaid {
+                min-height: 600px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header>
+            <h1>☁️ Azure Cloud Architecture Diagram</h1>
+            <p>Health Insurance Claims Image Processing System - Complete Infrastructure Design</p>
+            <p>Mermaid MCP Integration | Phase 3: Design & Architecture</p>
+            <div class="badges">
+                <span class="badge">🔷 Azure Cloud</span>
+                <span class="badge">📐 Mermaid MCP</span>
+                <span class="badge">🏗️ Infrastructure as Code</span>
+                <span class="badge">🛡️ Enterprise Security</span>
+                <span class="badge">📊 High Availability</span>
+            </div>
+        </header>
+
+        <!-- Tabs -->
+        <div class="tabs">
+            <button class="tab-btn active" onclick="switchTab('diagram')">📊 Architecture Diagram</button>
+            <button class="tab-btn" onclick="switchTab('components')">🔧 Components Overview</button>
+            <button class="tab-btn" onclick="switchTab('deployment')">🚀 Deployment Architecture</button>
+            <button class="tab-btn" onclick="switchTab('scalability')">📈 Scalability & HA</button>
+            <button class="tab-btn" onclick="switchTab('security')">🔒 Security & Compliance</button>
+        </div>
+
+        <!-- Tab 1: Diagram -->
+        <div id="diagram" class="content-section active">
+            <div class="mermaid-container">
+                <div class="mermaid">
+graph TB
+    subgraph "Browser Layer"
+        CP["👤 Customer Portal"]
+        AD["🕵️ Agent Dashboard"]
+        AC["⚙️ Admin Console"]
+    end
+
+    subgraph "Azure App Service"
+        AG["🔗 API Gateway<br/>Express/NestJS"]
+        AUTH["🔐 Authentication<br/>Azure AD"]
+        CACHE["⚡ Redis Cache<br/>Azure Cache"]
+    end
+
+    subgraph "Azure Storage & Blob"
+        BLOB["📦 Azure Blob Storage<br/>Image Repository<br/>500GB+ capacity"]
+        CDN["🌐 Azure CDN<br/>Image Delivery<br/>Global Distribution"]
+    end
+
+    subgraph "Processing Services"
+        IMG_PROC["🖼️ Image Processing<br/>Container Instances"]
+        FRAUD["🚨 Fraud Detection<br/>ML Service"]
+        NLP["📝 NLP Service<br/>Text Analysis"]
+    end
+
+    subgraph "Azure Databases"
+        COSMOS["📊 CosmosDB<br/>NoSQL"]
+        PSQL["🗄️ PostgreSQL<br/>Analytics"]
+        QUEUE["📬 Service Bus<br/>Queue"]
+    end
+
+    subgraph "MCP Servers"
+        GITHUB["🐙 GitHub MCP"]
+        FILESYSTEM["📁 Filesystem MCP"]
+        MERMAID["📐 Mermaid MCP"]
+        CODEBASE["💻 Codebase MCP"]
+        FETCH["🌐 Fetch MCP"]
+        PUPPETEER["🎭 Puppeteer MCP"]
+        SCRAPER["🕷️ Web Scraper"]
+        TERRAFORM["🏗️ Terraform MCP"]
+        SECURITY["🔒 Security MCP"]
+        POSTGRES["🗄️ PostgreSQL MCP"]
+    end
+
+    subgraph "Monitoring"
+        MONITOR["📈 Azure Monitor"]
+        APPINSIGHTS["🔍 Application Insights"]
+        LOGS["📋 Log Analytics"]
+    end
+
+    subgraph "Security & Network"
+        KEYVAULT["🔑 Key Vault"]
+        FIREWALL["🛡️ Azure Firewall"]
+        VNET["🌐 Virtual Network"]
+    end
+
+    subgraph "Data Pipeline"
+        BATCH["⚙️ Batch Processing"]
+        ETL["🔄 Data Factory"]
+    end
+
+    CP -->|Upload| AG
+    AD -->|Query| AG
+    AC -->|Manage| AG
+    
+    AG -->|Authenticate| AUTH
+    AG -->|Cache| CACHE
+    AG -->|Store| BLOB
+    AG -->|Queue| QUEUE
+    
+    BLOB -->|Deliver| CDN
+    
+    QUEUE -->|Process| IMG_PROC
+    IMG_PROC -->|Analysis| FRAUD
+    IMG_PROC -->|Extract| NLP
+    
+    FRAUD -->|Score| COSMOS
+    NLP -->|Data| COSMOS
+    IMG_PROC -->|Metadata| COSMOS
+    
+    COSMOS -->|Sync| PSQL
+    PSQL -->|Analytics| POSTGRES
+    
+    AG -->|Secrets| KEYVAULT
+    FIREWALL -->|Protect| VNET
+    VNET -->|Contains| AG
+    
+    MONITOR -->|Track| AG
+    APPINSIGHTS -->|Monitor| IMG_PROC
+    LOGS -->|Aggregate| MONITOR
+    
+    BATCH -->|Schedule| ETL
+    ETL -->|Archive| BLOB
+    ETL -->|Report| PSQL
+    
+    GITHUB -.->|CI/CD| AG
+    TERRAFORM -.->|Provision| VNET
+    MERMAID -.->|Design| MONITOR
+    CODEBASE -.->|Develop| IMG_PROC
+    FETCH -.->|Test| AG
+    PUPPETEER -.->|Validate| CP
+    SCRAPER -.->|Analyze| APPINSIGHTS
+    SECURITY -.->|Scan| AG
+    POSTGRES -.->|Query| PSQL
+
+    style CP fill:#e3f2fd
+    style AD fill:#e3f2fd
+    style AC fill:#e3f2fd
+    style AG fill:#fff3e0
+    style IMG_PROC fill:#f3e5f5
+    style FRAUD fill:#f3e5f5
+    style NLP fill:#f3e5f5
+    style BLOB fill:#e8f5e9
+    style PSQL fill:#e8f5e9
+    style COSMOS fill:#e8f5e9
+    style MONITOR fill:#fce4ec
+    style APPINSIGHTS fill:#fce4ec
+    style LOGS fill:#fce4ec
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 2: Components Overview -->
+        <div id="components" class="content-section">
+            <div class="info-section">
+                <h3>🎯 Architecture Layers & Components</h3>
+                
+                <h4>1️⃣ Browser Layer (Client-Side)</h4>
+                <div class="component-grid">
+                    <div class="component-card">
+                        <strong>👤 Customer Portal</strong>
+                        <p>Self-service image uploads, claim tracking, document management, status notifications</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>🕵️ Agent Dashboard</strong>
+                        <p>Claims processing, document review, fraud flagging, claim adjustments, notes</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>⚙️ Admin Console</strong>
+                        <p>System monitoring, user management, compliance reporting, analytics</p>
+                    </div>
+                </div>
+
+                <h4>2️⃣ API & Cache Layer (Azure App Service)</h4>
+                <ul class="feature-list">
+                    <li><strong>API Gateway</strong> - Central request routing, rate limiting, request validation</li>
+                    <li><strong>Azure AD Authentication</strong> - OAuth 2.0, SSO, MFA support</li>
+                    <li><strong>Redis Cache</strong> - Session management, query result caching, real-time data</li>
+                </ul>
+
+                <h4>3️⃣ Storage & Delivery (Blob & CDN)</h4>
+                <ul class="feature-list">
+                    <li><strong>Azure Blob Storage</strong> - 500GB+ scalable image repository with versioning</li>
+                    <li><strong>Hierarchical Namespace</strong> - Organized folder structure for claims/users</li>
+                    <li><strong>Azure CDN</strong> - Global edge caching, compression, DDoS protection</li>
+                </ul>
+
+                <h4>4️⃣ Processing Services (Container Instances)</h4>
+                <ul class="feature-list">
+                    <li><strong>Image Processing</strong> - Validation, compression, OCR, data extraction</li>
+                    <li><strong>Fraud Detection</strong> - ML-based scoring, anomaly detection, risk classification</li>
+                    <li><strong>NLP Service</strong> - Entity recognition, classification, text analysis</li>
+                </ul>
+
+                <h4>5️⃣ Database Services</h4>
+                <ul class="feature-list">
+                    <li><strong>CosmosDB</strong> - NoSQL document store, 10K-100K RU/s scaling, global distribution</li>
+                    <li><strong>PostgreSQL</strong> - Relational DB for analytics, audit logs, compliance data</li>
+                    <li><strong>Service Bus Queue</strong> - Async job processing, guaranteed delivery, dead-letter queue</li>
+                </ul>
+
+                <h4>6️⃣ Monitoring & Observability</h4>
+                <ul class="feature-list">
+                    <li><strong>Azure Monitor</strong> - Performance metrics, custom dashboards, auto-scaling</li>
+                    <li><strong>Application Insights</strong> - Distributed tracing, dependency mapping, user analytics</li>
+                    <li><strong>Log Analytics</strong> - Centralized logging, KQL queries, incident investigation</li>
+                </ul>
+
+                <h4>7️⃣ Security & Networking</h4>
+                <ul class="feature-list">
+                    <li><strong>Azure Key Vault</strong> - Secrets management, certificate storage, encryption keys</li>
+                    <li><strong>Azure Firewall</strong> - DDoS protection, WAF rules, threat intelligence</li>
+                    <li><strong>Virtual Network</strong> - Network isolation, private endpoints, NSG rules</li>
+                </ul>
+
+                <h4>8️⃣ Data Pipeline</h4>
+                <ul class="feature-list">
+                    <li><strong>Azure Batch</strong> - Scheduled processing, high-volume jobs, cost-effective scaling</li>
+                    <li><strong>Data Factory</strong> - ETL orchestration, data movement, archive to long-term storage</li>
+                </ul>
+            </div>
+
+            <div class="info-section">
+                <h3>🔗 MCP Servers Integration</h3>
+                <div class="component-grid">
+                    <div class="component-card">
+                        <strong>🐙 GitHub MCP</strong>
+                        <p>CI/CD pipelines, pull requests, issue tracking, code review automation</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>📁 Filesystem MCP</strong>
+                        <p>BRD creation, requirements documentation, markdown management</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>📐 Mermaid MCP</strong>
+                        <p>Architecture diagrams, sequence flows, deployment visualization</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>💻 Codebase MCP</strong>
+                        <p>Code analysis, refactoring suggestions, context awareness</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>🌐 Fetch MCP</strong>
+                        <p>API integration testing, REST endpoint validation, response checking</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>🎭 Puppeteer MCP</strong>
+                        <p>E2E testing, screenshot capture, UI validation, performance testing</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>🕷️ Web Scraper MCP</strong>
+                        <p>Performance metrics, benchmarking, third-party API monitoring</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>🏗️ Terraform MCP</strong>
+                        <p>Infrastructure as Code, Azure resource provisioning, IaC management</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>🔒 Security MCP</strong>
+                        <p>Code scanning, vulnerability detection, SAST/DAST integration</p>
+                    </div>
+                    <div class="component-card">
+                        <strong>🗄️ PostgreSQL MCP</strong>
+                        <p>Analytics queries, monitoring dashboards, performance reporting</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 3: Deployment Architecture -->
+        <div id="deployment" class="content-section">
+            <div class="info-section">
+                <h3>🚀 Azure Resource Deployment</h3>
+
+                <h4>Resource Group Structure</h4>
+                <div class="resource-group">
+                    <strong>Resource Group: Insurance-Claims-RG</strong>
+                    <ul class="feature-list">
+                        <li><code>App Service: claims-api-prod</code> - Main API application</li>
+                        <li><code>App Service Plan: claims-plan-premium</code> - P1V2 Premium tier</li>
+                        <li><code>Storage Account: claimsblob</code> - Blob storage for images</li>
+                        <li><code>Container Registry: claimsregistry</code> - Docker image registry</li>
+                        <li><code>CosmosDB Account: claims-cosmos</code> - NoSQL database</li>
+                        <li><code>PostgreSQL Server: claims-postgres</code> - Relational database</li>
+                        <li><code>Redis Cache: claims-redis</code> - Cache layer</li>
+                        <li><code>Key Vault: claims-keyvault</code> - Secrets management</li>
+                        <li><code>Application Insights: claims-insights</code> - Monitoring</li>
+                        <li><code>Virtual Network: claims-vnet</code> - Network isolation</li>
+                        <li><code>Log Analytics: claims-logs</code> - Centralized logging</li>
+                        <li><code>Service Bus: claims-queue</code> - Message queuing</li>
+                    </ul>
+                </div>
+
+                <h4>Terraform Configuration Example</h4>
+                <div class="code-block">
+# Main Terraform configuration
+terraform {
+  required_providers {
+    azurerm = {
+      source  = "hashicorp/azurerm"
+      version = "~> 3.0"
+    }
+  }
+}
+
+provider "azurerm" {
+  features {}
+}
+
+resource "azurerm_resource_group" "main" {
+  name     = "Insurance-Claims-RG"
+  location = "East US"
+}
+
+resource "azurerm_app_service" "api" {
+  name                = "claims-api-prod"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  app_service_plan_id = azurerm_app_service_plan.main.id
+
+  app_settings = {
+    "AZURE_STORAGE_CONNECTION_STRING" = azurerm_storage_account.main.primary_blob_connection_string
+    "COSMOSDB_CONNECTION_STRING"      = azurerm_cosmosdb_account.main.connection_strings[0]
+  }
+}
+
+resource "azurerm_storage_account" "main" {
+  name                     = "claimsblob"
+  resource_group_name      = azurerm_resource_group.main.name
+  location                 = azurerm_resource_group.main.location
+  account_tier             = "Standard"
+  account_replication_type = "GRS"
+}
+
+resource "azurerm_cosmosdb_account" "main" {
+  name                = "claims-cosmos"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  offer_type          = "Standard"
+  kind                = "GlobalDocumentDB"
+  
+  consistency_policy {
+    consistency_level = "Session"
+  }
+}
+
+resource "azurerm_database_postgresql_server" "main" {
+  name                = "claims-postgres"
+  location            = azurerm_resource_group.main.location
+  resource_group_name = azurerm_resource_group.main.name
+  
+  sku_name   = "B_Gen5_2"
+  version    = "11"
+}
+                </div>
+
+                <h4>Deployment Regions & Redundancy</h4>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Region</th>
+                            <th>Primary Service</th>
+                            <th>Failover Strategy</th>
+                            <th>RTO</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>East US</strong></td>
+                            <td>Primary API, CosmosDB, PostgreSQL</td>
+                            <td>Zone-redundant (3 AZs)</td>
+                            <td>&lt;5 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>West US 2</strong></td>
+                            <td>Disaster Recovery Site</td>
+                            <td>Failover via Traffic Manager</td>
+                            <td>10-15 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Global</strong></td>
+                            <td>CDN, Blob Replication</td>
+                            <td>Geo-redundant storage (GRS)</td>
+                            <td>&lt;1 min</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Tab 4: Scalability & HA -->
+        <div id="scalability" class="content-section">
+            <div class="info-section">
+                <h3>📈 Scalability & High Availability Configuration</h3>
+
+                <h4>Auto-Scaling Policies</h4>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">App Service</div>
+                        <div class="stat-number">2-10</div>
+                        <div class="stat-label">instances (auto-scale)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">CosmosDB</div>
+                        <div class="stat-number">10K-100K</div>
+                        <div class="stat-label">RU/s (throughput)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Processing</div>
+                        <div class="stat-number">0-50</div>
+                        <div class="stat-label">containers (concurrent)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Storage</div>
+                        <div class="stat-number">∞</div>
+                        <div class="stat-label">Blob capacity (unlimited)</div>
+                    </div>
+                </div>
+
+                <h4>Scaling Rules</h4>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Component</th>
+                            <th>Metric</th>
+                            <th>Scale Out</th>
+                            <th>Scale In</th>
+                            <th>Cooldown</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>App Service</strong></td>
+                            <td>CPU > 70%</td>
+                            <td>+2 instances</td>
+                            <td>-1 instance</td>
+                            <td>5 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>API Gateway</strong></td>
+                            <td>Requests > 1000/sec</td>
+                            <td>+4 instances</td>
+                            <td>-2 instances</td>
+                            <td>3 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Image Processing</strong></td>
+                            <td>Queue Length > 100</td>
+                            <td>+10 containers</td>
+                            <td>-5 containers</td>
+                            <td>2 min</td>
+                        </tr>
+                        <tr>
+                            <td><strong>CosmosDB</strong></td>
+                            <td>Requests > 80% RU</td>
+                            <td>+20K RU/s</td>
+                            <td>-10K RU/s</td>
+                            <td>15 min</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>High Availability Features</h4>
+                <ul class="feature-list">
+                    <li><strong>Zone Redundancy</strong> - Data replicated across 3 availability zones</li>
+                    <li><strong>Geo-Redundant Storage</strong> - Automatic failover to secondary region</li>
+                    <li><strong>Database Replication</strong> - CosmosDB multi-region writes, PostgreSQL read replicas</li>
+                    <li><strong>Traffic Manager</strong> - DNS-level failover to DR site</li>
+                    <li><strong>Service Bus Queues</strong> - Guaranteed message delivery with duplicate detection</li>
+                    <li><strong>Backup & Recovery</strong> - Automated snapshots, point-in-time restore</li>
+                </ul>
+
+                <h4>RTO & RPO Targets</h4>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Recovery Time Objective</div>
+                        <div class="stat-number">&lt;15 min</div>
+                        <div class="stat-label">Full service recovery</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Recovery Point Objective</div>
+                        <div class="stat-number">&lt;5 min</div>
+                        <div class="stat-label">Data loss acceptable</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Uptime SLA</div>
+                        <div class="stat-number">99.95%</div>
+                        <div class="stat-label">Multiple AZs</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Monthly Downtime</div>
+                        <div class="stat-number">~22 seconds</div>
+                        <div class="stat-label">Acceptable window</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tab 5: Security & Compliance -->
+        <div id="security" class="content-section">
+            <div class="info-section">
+                <h3>🔒 Security & Compliance Architecture</h3>
+
+                <h4>Encryption & Data Protection</h4>
+                <ul class="feature-list">
+                    <li><strong>TLS 1.2+</strong> - All data in transit encrypted</li>
+                    <li><strong>AES-256</strong> - Data at rest encryption in Blob storage</li>
+                    <li><strong>Database Encryption</strong> - Transparent Data Encryption (TDE) for PostgreSQL</li>
+                    <li><strong>Key Management</strong> - Customer-managed keys in Azure Key Vault</li>
+                </ul>
+
+                <h4>Authentication & Authorization</h4>
+                <ul class="feature-list">
+                    <li><strong>Azure AD Integration</strong> - Enterprise SSO, OAuth 2.0, OpenID Connect</li>
+                    <li><strong>Multi-Factor Authentication</strong> - MFA required for sensitive operations</li>
+                    <li><strong>RBAC</strong> - Role-Based Access Control for Azure resources</li>
+                    <li><strong>API Key Management</strong> - Secrets stored in Key Vault, rotated quarterly</li>
+                </ul>
+
+                <h4>Network Security</h4>
+                <ul class="feature-list">
+                    <li><strong>Virtual Network Isolation</strong> - Private VNet with subnets per tier</li>
+                    <li><strong>Network Security Groups</strong> - Stateful firewall rules for each subnet</li>
+                    <li><strong>Private Endpoints</strong> - Database access only through private IP</li>
+                    <li><strong>Azure Firewall</strong> - DDoS protection, WAF rules, threat intelligence</li>
+                    <li><strong>VPN Gateway</strong> - Secure site-to-site connectivity for on-premises</li>
+                </ul>
+
+                <h4>Compliance Certifications</h4>
+                <table class="comparison-table">
+                    <thead>
+                        <tr>
+                            <th>Standard</th>
+                            <th>Scope</th>
+                            <th>Focus Area</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>HIPAA</strong></td>
+                            <td>Healthcare data privacy</td>
+                            <td>Protected Health Information (PHI) handling</td>
+                            <td>✓ Compliant</td>
+                        </tr>
+                        <tr>
+                            <td><strong>PCI-DSS</strong></td>
+                            <td>Payment card data</td>
+                            <td>Secure cardholder data environment</td>
+                            <td>✓ Compliant</td>
+                        </tr>
+                        <tr>
+                            <td><strong>SOC 2 Type II</strong></td>
+                            <td>Service organization controls</td>
+                            <td>Security, availability, processing integrity</td>
+                            <td>✓ Compliant</td>
+                        </tr>
+                        <tr>
+                            <td><strong>ISO 27001</strong></td>
+                            <td>Information security management</td>
+                            <td>ISMS implementation & audit</td>
+                            <td>✓ Compliant</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <h4>Monitoring & Threat Detection</h4>
+                <ul class="feature-list">
+                    <li><strong>Azure Security Center</strong> - Threat detection, vulnerability assessment</li>
+                    <li><strong>Azure Sentinel</strong> - SIEM, incident investigation, threat hunting</li>
+                    <li><strong>Audit Logging</strong> - All API calls logged for compliance audit trail</li>
+                    <li><strong>Anomaly Detection</strong> - ML-based detection of suspicious activities</li>
+                    <li><strong>Penetration Testing</strong> - Regular authorized pen tests by third parties</li>
+                </ul>
+
+                <h4>Security Policy & Procedures</h4>
+                <ul class="feature-list">
+                    <li><strong>Principle of Least Privilege</strong> - Users get minimum required permissions</li>
+                    <li><strong>Zero Trust Architecture</strong> - Verify every access request</li>
+                    <li><strong>Secrets Rotation</strong> - API keys rotated quarterly</li>
+                    <li><strong>Incident Response Plan</strong> - Documented procedures for security events</li>
+                    <li><strong>Data Classification</strong> - All data tagged with sensitivity level</li>
+                </ul>
+            </div>
+        </div>
+
+        <footer>
+            <p>Mermaid MCP Architecture Diagram | Phase 3: Design & Architecture | Azure Cloud Infrastructure</p>
+            <p>Generated: April 20, 2026 | Architecture Version 1.0</p>
+        </footer>
+    </div>
+
+    <script>
+        function switchTab(tabName) {
+            // Hide all sections
+            const sections = document.querySelectorAll('.content-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            // Remove active class from all buttons
+            const buttons = document.querySelectorAll('.tab-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // Show selected section
+            document.getElementById(tabName).classList.add('active');
+
+            // Add active class to clicked button
+            event.target.classList.add('active');
+        }
+
+        // Initialize Mermaid
+        mermaid.initialize({ startOnLoad: true, theme: 'default' });
+        mermaid.contentLoaded();
+    </script>
+</body>
+</html>
